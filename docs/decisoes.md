@@ -1,0 +1,17 @@
+# Registro de decisões
+
+Uma linha por decisão: data, decisão, motivo. Mais recente no topo.
+
+| Data | Decisão | Motivo |
+| --- | --- | --- |
+| 11/11/2026 | Versionar `dados/divisao.csv`, `dados/reais/fontes.csv` e `dados/reais/candidatos.csv`; o resto de `dados/` continua fora do Git | São leves e necessários para reproduzir a divisão e identificar os filmes |
+| 10/11/2026 | Inspeção do dataset: divisão oficial train/test, 200 limpas com grão por conjunto (100 fotografias 481×321 e 100 sintéticas 512×512), 20 granuladas por limpa, PNG de 8 bits (limpas em cinza, granuladas em RGB com R=G=B) | Lido direto do zip, com MD5 conferido. Pendente: decisão do grupo sobre o uso das sintéticas; uma sintética é idêntica em treino e teste; `Mixed/` tem 200 limpas por conjunto sem versão granulada |
+| 10/11/2026 | Três apresentações, uma por checkpoint, até 04/12; Introdução e Metodologia definidas até 13/11 | Calendário da disciplina e pedido do professor |
+| 10/11/2026 | Dataset no Kaggle: zip de 2,2 GB, versão 2 (atualizada em 17/09/2025), licença CC BY-NC 4.0 | Metadados do Kaggle. Nosso uso é acadêmico e não comercial, com citação de Lesné et al. O README do código diz "released for academic research use only" |
+| 10/11/2026 | `README.md` passa a ser o relatório, na estrutura exigida pela disciplina | Exigência da disciplina; "Como rodar" e dados foram para a Metodologia |
+| 10/11/2026 | Entrega final em 04/12/2026; relatório e slides passam a correr em paralelo com a semana 3 | Correção da data, antes registrada como 10/12; a semana 4 caía depois da entrega |
+| 10/11/2026 | 5 faixas de raio de largura igual (0,025–0,8) | 32 raios dariam poucas imagens por valor; faixas mantêm a análise por intensidade |
+| 10/11/2026 | Dataset principal: Neural Film Grain Rendering (Kaggle) | Acesso livre, mesmo modelo físico do FilmGrain, já em cinza; FilmGrain exige e-mail |
+| 10/11/2026 | Trabalhar em tons de cinza | Dataset em cinza; quadros reais de filmes P&B; o grão está na luminância |
+| 10/11/2026 | Divisão por imagem limpa, semente 42 | Evitar vazamento entre as versões granuladas da mesma imagem |
+| 10/11/2026 | Tema: remoção de granulação de filme (+ quadros reais do Prelinger) | Retorno do professor: tema específico, dataset específico, exemplos reais |

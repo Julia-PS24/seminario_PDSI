@@ -1,0 +1,40 @@
+# Parâmetros do projeto. Mudanças aqui devem ser registradas em docs/decisoes.md.
+
+semente: 42
+
+dados:
+  # Kaggle: gwilhermlsn/neuralfilmgrainrendering (limpas em Mixed/, granuladas em Mixed_grain/,
+  # rótulos em hyperparameters.json: img_name, seed, radius). Conferir ao baixar (T10).
+  raiz: dados/NeuralFilmGrainRendering
+  pasta_limpas: Mixed
+  pasta_granuladas: Mixed_grain
+  # 32 raios entre 0.025 e 0.8 -> 5 faixas de largura igual
+  limites_faixas: [0.025, 0.18, 0.335, 0.49, 0.645, 0.8]
+  divisao: {treino: 0.70, ajuste: 0.15, teste: 0.15}   # usar a oficial se existir
+  divisao_csv: dados/divisao.csv
+
+espectro:
+  bloco: 64            # tamanho do bloco para Welch (pixels)
+
+grades:                # testadas no conjunto de ajuste (src/ajustar.py)
+  media: [3, 5, 7, 9]
+  mediana: [3, 5, 7]
+  passa_baixa: [0.05, 0.08, 0.12, 0.16, 0.22, 0.30, 0.45]   # d0 em ciclos/pixel
+  wiener:
+    bloco: [32, 64]
+    escala: [0.5, 1.0, 1.5, 2.0]                            # multiplica S_n
+
+dncnn:
+  pesos_pre: pesos/dncnn_gray_blind.pth
+  pesos_ajustada: pesos/dncnn_grao.pth
+  camadas: 20
+  treino:
+    recorte: 64
+    lote: 64
+    taxa: 1.0e-4
+    perda: mse
+    orcamento_gpu_min: 60
+
+reais:
+  quadros_por_filme: 20
+  recorte: 512

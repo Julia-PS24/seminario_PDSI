@@ -1,0 +1,26 @@
+# dados e pesos (grandes, e o FilmGrain não pode ser redistribuído)
+dados/*
+!dados/divisao.csv
+!dados/reais/
+dados/reais/*
+!dados/reais/fontes.csv
+!dados/reais/candidatos.csv
+pesos/
+*.pth
+*.npy
+*.mat
+
+# resultados intermediários (versionar só os finais, leves)
+resultados/tmp/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# pessoais
+CLAUDE.local.md
+.DS_Store
+
