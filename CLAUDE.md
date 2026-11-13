@@ -14,9 +14,11 @@ Contexto fixo do projeto. Leia antes de qualquer tarefa. Detalhes em `docs/` (le
 
 ## Hipóteses (critério definido antes dos resultados)
 
-- **H1 — o grão é ruído colorido:** o resíduo (granulado − limpo) tem espectro de potência não plano; a planura espectral é menor que a de um ruído gaussiano branco processado igual, e o formato muda com o raio do grão.
-- **H2 — descompasso de ruído:** a DnCNN pré-treinada em ruído branco perde para o melhor clássico em ≥ 3 das 5 faixas de raio; depois de ajustada (fine-tuning) no dataset, vence todos os clássicos nas 5.
-- **H3 — vale no mundo real:** em quadros reais, o ranking dos métodos (ruído residual estimado e nitidez) é o mesmo do dataset.
+- **H1 — o grão é ruído colorido:** o resíduo (granulado − limpo) tem espectro de potência não plano; a planura espectral é menor que a de um ruído gaussiano branco processado igual, em todas as faixas, e a frequência de meia potência do perfil radial cai pelo menos 10% da faixa 0 para a faixa 4.
+- **H2 — descompasso de ruído:** a DnCNN pré-treinada em ruído branco perde para o melhor clássico em ≥ 3 das 5 faixas de raio; depois de ajustada (fine-tuning) no dataset, vence todos os clássicos nas 5. Decide o PSNR médio por faixa (SSIM só como complemento); diferença < 0,5 dB só conta com Wilcoxon pareado p < 0,05.
+- **H3 — vale no mundo real:** em quadros reais, o ranking dos 6 métodos pela média das posições em ruído residual (menor é melhor) e nitidez (maior é melhor) tem Spearman ≥ 0,8 com o ranking por PSNR médio no teste do dataset.
+
+Critérios fixados em 12/11/2026, antes de qualquer resultado (ver `docs/decisoes.md`).
 
 Resultado que refuta uma hipótese é resultado válido: reporte como está, nunca ajuste o critério depois.
 
@@ -76,7 +78,7 @@ Sempre rodar **a partir da raiz do repositório**. Pesos da DnCNN:
 
 ## Regras invioláveis (metodologia)
 
-1. **Divisão por imagem limpa:** todas as versões granuladas de uma mesma imagem limpa (20 por imagem no dataset) ficam no mesmo conjunto (treino, ajuste ou teste). Sem isso há vazamento. O dataset traz divisão oficial (pastas `train`/`test`): usar a oficial e tirar o ajuste do treino. Os nomes de arquivo se repetem entre `train` e `test` sem serem a mesma imagem, então `id_limpa` precisa incluir o conjunto. As granuladas vêm em RGB com R=G=B: usar um canal.
+1. **Divisão por imagem limpa:** todas as versões granuladas de uma mesma imagem limpa (20 por imagem no dataset) ficam no mesmo conjunto (treino, ajuste ou teste). Sem isso há vazamento. O dataset traz divisão oficial (pastas `train`/`test`): usar a oficial e tirar o ajuste do treino. Os nomes de arquivo se repetem entre `train` e `test` sem serem a mesma imagem, então `id_limpa` precisa incluir o conjunto. As granuladas vêm em RGB com R=G=B: usar um canal. Por enquanto, só as fotografias (481×321 ou 321×481); as sintéticas (512×512) ficam de fora (`usar_sinteticas: false` em `configs/config.yaml`).
 2. **Ajuste só no conjunto de ajuste.** Parâmetros dos clássicos, PSD do Wiener e escolha de época da rede nunca usam o teste.
 3. **Semente fixa** (`SEMENTE = 42` em `configs/`) para divisão, recortes e treino. Registrar a divisão em `dados/divisao.csv`.
 4. **Imagens em float64, escala 0–255.** Converter antes de qualquer conta. Cortar em [0, 255] **só a saída**, antes das métricas.
@@ -109,5 +111,7 @@ Sempre rodar **a partir da raiz do repositório**. Pesos da DnCNN:
 - [x] Dataset principal trocado para o Neural Film Grain Rendering (Kaggle, acesso livre) em 10/11/2026.
 - [x] `src/filtros.py` e `src/dncnn.py` testados (vindos da versão anterior do projeto).
 - [x] Dataset baixado, extraído em `dados/NeuralFilmGrainRendering/` e inspecionado: metade das imagens é sintética, ver `docs/decisoes.md`.
-- [ ] Grupo decidir os critérios de H1–H3 e o uso das imagens sintéticas (até 13/11).
-- [ ] Demais tarefas: ver `docs/plano.md`.
+- [x] Critérios de H1–H3 fixados (12/11/2026).
+- [x] Checkpoint 1 usa só as fotografias (12/11/2026). O uso do dataset inteiro, com as sintéticas, será avaliado para o checkpoint 2.
+- [x] Checkpoint 1 (13/11/2026): Introdução e Metodologia fechadas no README; link dos slides em Apresentações.
+- [ ] Demais tarefas: ver `docs/plano.md` (próxima: T02, escolha dos filmes reais).

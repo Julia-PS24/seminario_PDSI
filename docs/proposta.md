@@ -40,9 +40,9 @@ Alternativa considerada e descartada: restauração de fitas VHS (novelas), com 
 
 | Hipótese | Enunciado | Como testar | Confirma se… |
 | --- | --- | --- | --- |
-| H1 | O grão é ruído colorido, e seu espectro muda com o raio do grão | PSD 2D (Welch) do resíduo granulado − limpo, perfil radial e planura espectral, por faixa de raio; controle: ruído gaussiano branco com a mesma variância, processado igual | A planura do grão é menor que a do controle em todas as faixas, e os perfis radiais diferem entre faixas |
-| H2 | Rede treinada em ruído branco perde para o melhor clássico; ajustada ao grão, vence todos | PSNR/SSIM no teste: DnCNN pré-treinada vs. clássicos vs. DnCNN ajustada | DnCNN pré-treinada < melhor clássico em ≥ 3 das 5 faixas; DnCNN ajustada > todos os clássicos nas 5 faixas |
-| H3 | O ranking do dataset vale nos filmes reais | Nos quadros reais: ruído residual estimado e nitidez de cada método | A ordem dos métodos é a mesma do dataset (correlação de Spearman entre rankings ≥ 0,8) |
+| H1 | O grão é ruído colorido, e seu espectro muda com o raio do grão | PSD 2D (Welch) do resíduo granulado − limpo, perfil radial e planura espectral, por faixa de raio; controle: ruído gaussiano branco com a mesma variância, processado igual | A planura do grão é menor que a do controle em todas as faixas, e a frequência de meia potência do perfil radial cai pelo menos 10% da faixa 0 para a faixa 4 |
+| H2 | Rede treinada em ruído branco perde para o melhor clássico; ajustada ao grão, vence todos | PSNR/SSIM no teste: DnCNN pré-treinada vs. clássicos vs. DnCNN ajustada | Pelo PSNR médio por faixa: DnCNN pré-treinada < melhor clássico em ≥ 3 das 5 faixas; DnCNN ajustada > todos os clássicos nas 5 faixas. Diferença < 0,5 dB só conta com Wilcoxon pareado p < 0,05. SSIM como complemento |
+| H3 | O ranking do dataset vale nos filmes reais | Nos quadros reais: ruído residual estimado e nitidez de cada método | Ranking dos 6 métodos nos quadros reais pela média das posições em ruído residual (menor é melhor) e nitidez (maior é melhor), com correlação de Spearman ≥ 0,8 em relação ao ranking por PSNR médio no teste do dataset |
 
 Um resultado que refuta uma hipótese é um resultado válido e será apresentado como tal.
 
@@ -56,6 +56,7 @@ Um resultado que refuta uma hipótese é um resultado válido e será apresentad
 - **Pastas:** imagens granuladas de treino em `Mixed_grain/train` e limpas em `Mixed/train` (segundo o README). Conferir se há outras divisões (teste/validação) ao baixar.
 - **Tamanho do download:** cerca de 2 GB em zip, segundo a página do Kaggle.
 - **Conferido no arquivo baixado (10/11/2026):** divisão oficial em `train` e `test`, com 200 imagens limpas com grão em cada (100 fotografias e 100 sintéticas) e licença CC BY-NC 4.0. Detalhes em `docs/decisoes.md`.
+- **Imagens usadas (12/11/2026):** no checkpoint 1, só as fotografias. Usar o dataset inteiro, com as sintéticas, será avaliado para o checkpoint 2.
 - **Faixas de raio:** os 32 raios são agrupados em 5 faixas de largura igual, com limites 0,025 / 0,18 / 0,335 / 0,49 / 0,645 / 0,8. Cada faixa faz o papel de "nível de intensidade".
 - **Divisão:** se houver divisão oficial, usar a de teste como teste e separar 15% do treino como ajuste. Se não houver, 70% treino, 15% ajuste, 15% teste. Sempre **por imagem limpa** (as 20 versões granuladas ficam juntas). Semente 42. Salvar em `dados/divisao.csv`.
 

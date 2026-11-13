@@ -10,7 +10,8 @@ dados:
   pasta_granuladas: Mixed_grain
   # 32 raios entre 0.025 e 0.8 -> 5 faixas de largura igual
   limites_faixas: [0.025, 0.18, 0.335, 0.49, 0.645, 0.8]
-  divisao: {treino: 0.70, ajuste: 0.15, teste: 0.15}   # usar a oficial se existir
+  usar_sinteticas: false   # checkpoint 1: só fotografias (481x321 ou 321x481); sintéticas são 512x512
+  divisao: {treino: 0.70, ajuste: 0.15, teste: 0.15}   # não usada: o dataset tem divisão oficial (ajuste = 15% do train)
   divisao_csv: dados/divisao.csv
 
 espectro:
