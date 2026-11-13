@@ -20,7 +20,7 @@ Legenda de responsáveis (preencher): A = [nome], B = [nome], C = [nome], D = [n
   Conferir `CLAUDE.md`, `.gitignore`, `requirements.txt`, `configs/config.yaml`. Criar `src/__init__.py` vazio se precisar.
   *Aceite:* `pip install -r requirements.txt` funciona; `python src/filtros.py` imprime o autoteste sem erro.
 
-- [ ] **T02 · Escolher os filmes reais**
+- [x] **T02 · Escolher os filmes reais**. Feito em 12/11: `dados/reais/candidatos.csv` com 3 escolhidos (Potemkin, Phantom of the Opera, Trader Thorne) e 2 reservas; 5 trechos de 20 s por filme em `dados/reais/trechos/`. Ressalva: o grão é claro no Potemkin, fraco no Phantom (aspecto de VHS) e o Trader Thorne é entrelaçado; mantidos por decisão do grupo.
   Usar o pacote `internetarchive` (`pip install internetarchive`; comando `ia`) para buscar na coleção `prelinger` filmes P&B em película, com grão visível e licença de domínio público. Listar 5 candidatos com URL, ano, formato e tamanho do maior arquivo disponível.
   *Aceite:* `dados/reais/candidatos.csv` com 5 filmes; o grupo escolhe 3.
 
