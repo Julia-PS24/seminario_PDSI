@@ -11,7 +11,7 @@
 
 ## Apresentações
 
-1. [link da apresentação do checkpoint 1]
+1. [Checkpoint 1 (13/11/2026): Introdução e Metodologia](https://docs.google.com/presentation/d/1o8EEpkREUcDGYooZVqyNC6JLwPFGbFePJ8e0hOuDSao/edit?usp=sharing)
 2. [link da apresentação do checkpoint 2]
 3. [link da apresentação do checkpoint 3]
 
@@ -68,9 +68,9 @@ Esse cenário reúne duas perguntas. A primeira é de processamento de sinais: c
 
 | Hipótese | Enunciado | Confirma se… |
 | --- | --- | --- |
-| H1 | O grão é ruído colorido, e seu espectro muda com o raio do grão | A planura espectral do grão é menor que a do controle em todas as faixas, e os perfis radiais diferem entre faixas |
-| H2 | Uma rede treinada em ruído branco perde para o melhor clássico; ajustada ao grão, vence todos | DnCNN pré-treinada < melhor clássico em ≥ 3 das 5 faixas; DnCNN ajustada > todos os clássicos nas 5 faixas |
-| H3 | O ranking do dataset vale nos filmes reais | A ordem dos métodos é a mesma do dataset (correlação de Spearman entre rankings ≥ 0,8) |
+| H1 | O grão é ruído colorido, e seu espectro muda com o raio do grão | A planura espectral do grão é menor que a do controle em todas as faixas, e a frequência de meia potência do perfil radial cai pelo menos 10% da faixa 0 para a faixa 4 |
+| H2 | Uma rede treinada em ruído branco perde para o melhor clássico; ajustada ao grão, vence todos | Pelo PSNR médio de cada faixa: DnCNN pré-treinada abaixo do melhor clássico em ≥ 3 das 5 faixas, e DnCNN ajustada acima de todos os clássicos nas 5. Uma diferença menor que 0,5 dB só conta se o teste de Wilcoxon pareado der p < 0,05. O SSIM é apresentado como complemento |
+| H3 | O ranking do dataset vale nos filmes reais | O ranking dos 6 métodos nos quadros reais, pela média das posições em ruído residual e nitidez, tem correlação de Spearman ≥ 0,8 com o ranking por PSNR médio no teste do dataset |
 
 Um resultado que refuta uma hipótese é um resultado válido e será apresentado como tal.
 
@@ -93,7 +93,7 @@ Os dados **não foram coletados pela equipe**. Todos vêm da literatura ou de ac
 | --- | --- | --- | --- | --- | --- |
 | Raio | 0,025–0,18 | 0,18–0,335 | 0,335–0,49 | 0,49–0,645 | 0,645–0,8 |
 
-**Divisão.** Usamos a divisão oficial do dataset: a pasta `test` é o nosso conjunto de teste, e 15% das imagens limpas de `train` formam o conjunto de ajuste. A separação é **por imagem limpa**, para que as 20 versões granuladas de uma imagem fiquem no mesmo conjunto e não haja vazamento. A semente é fixa (42). Os nomes de arquivo se repetem entre `train` e `test` sem serem a mesma imagem, então cada imagem é identificada pelo conjunto e pelo nome. Entre as fotografias não há repetição entre treino e teste. Entre as sintéticas, uma imagem aparece idêntica nos dois conjuntos.
+**Divisão.** Usamos a divisão oficial do dataset: a pasta `test` é o nosso conjunto de teste, e 15% das imagens limpas de `train` formam o conjunto de ajuste. Com só as fotografias (ver Imagens usadas, abaixo), ficam 85 imagens limpas no treino (1.700 pares), 15 no ajuste (300 pares) e 100 no teste (2.000 pares). A separação é **por imagem limpa**, para que as 20 versões granuladas de uma imagem fiquem no mesmo conjunto e não haja vazamento. A semente é fixa (42). Os nomes de arquivo se repetem entre `train` e `test` sem serem a mesma imagem, então cada imagem é identificada pelo conjunto e pelo nome. Entre as fotografias não há repetição entre treino e teste. Entre as sintéticas, uma imagem aparece idêntica nos dois conjuntos, o que precisará ser corrigido se elas forem usadas.
 
 **Quadros reais (validação, sem gabarito).** De 3 a 5 filmes em preto e branco, em película e em domínio público, do [Prelinger Archives](https://archive.org/details/prelinger) (Internet Archive). Usamos o arquivo de maior qualidade de cada item, porque a compressão forte apaga o grão, e extraímos cerca de 20 quadros por filme, recortados em 512×512.
 
@@ -105,6 +105,8 @@ Os dados **não foram coletados pela equipe**. Todos vêm da literatura ou de ac
 | --- | --- | --- | --- | --- | --- |
 | Treino | 891 | 735 | 714 | 803 | 857 |
 | Teste | 911 | 791 | 708 | 749 | 841 |
+| Treino, só fotografias | 443 | 362 | 365 | 402 | 428 |
+| Teste, só fotografias | 431 | 400 | 357 | 394 | 418 |
 
 Medimos o resíduo (granulada − limpa) somente no conjunto de treino, para não observar o teste antes da avaliação. Os valores são médias por imagem, na escala de 0 a 255:
 
@@ -117,7 +119,7 @@ Medimos o resíduo (granulada − limpa) somente no conjunto de treino, para nã
 
 A média do resíduo fica próxima de zero (de +0,04 a +0,18). O desvio cresce com o raio e é maior nas fotografias. Nas fotografias, ele vai de 11 a 42, dentro da faixa de σ de 0 a 55 em que a DnCNN pré-treinada foi treinada. A análise espectral da H1 e o desvio do resíduo em função da intensidade da imagem limpa completam a descrição do grão.
 
-**[A preencher: decisão do grupo sobre o uso das imagens sintéticas]**
+**Imagens usadas.** Nesta etapa, ajustes e avaliação usam só as fotografias, que se parecem mais com os quadros de filmes reais usados na H3. As imagens sintéticas têm formas geométricas e gradientes, em que filtros que suavizam tendem a ir bem, o que poderia distorcer a comparação. O uso do dataset completo será avaliado na próxima etapa.
 
 ### Modelos
 
@@ -162,6 +164,8 @@ python src/dncnn.py        # autoteste da DnCNN
 | Todos | Recortes com zoom e mapas de erro | Análise qualitativa |
 
 - **Planura espectral:** $SF = \exp(\overline{\ln P}) / \overline{P}$, calculada sobre o espectro médio. Vale perto de 1 para ruído branco e cai quando a energia se concentra em algumas frequências.
+- **Frequência de meia potência:** a menor frequência, a partir do pico do perfil radial, em que o perfil cai abaixo da metade do valor do pico, sem contar a frequência zero. Grãos maiores concentram energia em frequências mais baixas, então essa frequência deve cair com o raio.
+- **Ranking nos quadros reais (H3):** cada um dos 6 métodos recebe uma posição pelo ruído residual (menor é melhor) e outra pela nitidez (maior é melhor). O ranking final é a ordem da média dessas duas posições, o que impede que um método vença só por suavizar demais ou por deixar grão.
 - **Estatística:** média e desvio padrão por método e faixa, e teste pareado de Wilcoxon (α = 0,05) entre o melhor clássico e cada rede quando a diferença de médias for menor que 0,5 dB.
 - **Justiça da comparação:** parâmetros dos clássicos, espectros do Wiener e escolha do ponto da rede usam só o conjunto de ajuste. O conjunto de teste é usado apenas na avaliação final.
 

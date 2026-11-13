@@ -24,7 +24,7 @@ Legenda de responsáveis (preencher): A = [nome], B = [nome], C = [nome], D = [n
   Usar o pacote `internetarchive` (`pip install internetarchive`; comando `ia`) para buscar na coleção `prelinger` filmes P&B em película, com grão visível e licença de domínio público. Listar 5 candidatos com URL, ano, formato e tamanho do maior arquivo disponível.
   *Aceite:* `dados/reais/candidatos.csv` com 5 filmes; o grupo escolhe 3.
 
-- [ ] **T03 · Introdução e Metodologia definidas no README (até 13/11, pedido do professor)**
+- [x] **T03 · Introdução e Metodologia definidas no README (até 13/11, pedido do professor)**. Feito em 12/11: critérios de H1–H3 fixados, AED preenchida, checkpoint 1 só com fotografias.
   Fechar os critérios abertos das hipóteses H1–H3 e preencher a AED. A AED depende da parte de inspeção da T10, que fica adiantada para esta semana.
   *Aceite:* nenhum `[A preencher]` em Introdução e Metodologia; critério de cada hipótese sem ambiguidade; decisões em `docs/decisoes.md`.
 
@@ -36,7 +36,7 @@ Legenda de responsáveis (preencher): A = [nome], B = [nome], C = [nome], D = [n
   - `listar_pares(raiz)` → DataFrame com `id_limpa`, `caminho_limpa`, `caminho_granulada`, `raio`, `faixa`, lendo o `hyperparameters.json` de cada pasta granulada (campos `img_name`, `seed`, `radius`).
   - `faixa_do_raio(raio)` → 0 a 4, pelos limites de `configs/config.yaml`.
   - `carregar_cinza(caminho)` → float64 0–255.
-  - `dividir(df, semente=42)` → coluna `conjunto` (treino/ajuste/teste) **por `id_limpa`**; usar a divisão oficial se existir. Salvar `dados/divisao.csv`.
+  - `dividir(df, semente=42)` → coluna `conjunto` (treino/ajuste/teste) **por `id_limpa`**; usar a divisão oficial (teste = `test`; ajuste = 15% das limpas de `train`), só com as fotografias enquanto `usar_sinteticas` for `false`. Salvar `dados/divisao.csv`.
   *Aceite:* nenhuma `id_limpa` em dois conjuntos (verificação automática no `__main__`); contagem por conjunto e faixa impressa; todas as faixas presentes no teste.
 
 - [ ] **T11 · Plano B, só se T00 falhar**
@@ -46,7 +46,7 @@ Legenda de responsáveis (preencher): A = [nome], B = [nome], C = [nome], D = [n
 - [ ] **T12 · `src/espectro.py`: análise do grão (H1)**
   Funções: `psd_welch(img, bloco=64)` (janela de Hann, média de |DFT|²), `perfil_radial(psd)`, `planura_espectral(psd)`.
   No conjunto de ajuste, por faixa: PSD média do resíduo (granulada − limpa) e de um controle (ruído gaussiano branco com o mesmo desvio padrão, mesma semente, processado igual).
-  Figuras: mapa da PSD (log, com `fftshift`) por faixa; perfis radiais das 5 faixas + controle no mesmo gráfico. Tabela: planura por faixa vs. controle.
+  Figuras: mapa da PSD (log, com `fftshift`) por faixa; perfis radiais das 5 faixas + controle no mesmo gráfico. Tabela: planura por faixa vs. controle e frequência de meia potência por faixa (critério da H1).
   Extra: desvio padrão do resíduo em função da intensidade da limpa (10 faixas de intensidade).
   *Aceite:* figuras em `resultados/figuras/`; tabela `resultados/h1_planura.csv`; frase de conclusão sobre H1 em `docs/decisoes.md`.
 
