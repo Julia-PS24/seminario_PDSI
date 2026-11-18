@@ -1,93 +1,29 @@
-# Plano de trabalho (backlog)
+# Plano de trabalho — notebooks
 
-Execute na ordem. Cada tarefa só está feita quando o **critério de aceite** for verificado rodando o código.
-Marque `[x]` ao concluir e anote o resultado em uma linha. Decisões novas vão para `docs/decisoes.md`.
+O relatório `../readme.md` contém a metodologia. `decisoes.md` registra os critérios fixados. Cada tarefa só é concluída após executar o notebook e conferir o aceite. Veja `../notebooks/README.md` para o fluxo Colab/Jupyter. Notebooks de `../checkpoints/` e `../notebooks/exploracao/` são históricos.
 
-Legenda de responsáveis (preencher): A = [nome], B = [nome], C = [nome], D = [nome].
-"Faixa" = faixa de raio do grão (5 faixas, limites em `configs/config.yaml`).
+## Checkpoint 1 — concluído
 
----
+- [x] Tema, dataset, filmes, Introdução, Metodologia e critérios H1–H3 definidos.
+- [x] Dataset acessado pelo KaggleHub; notebook exploratório de filtros e Wiener apresentado. Os resultados usam amostras de `train` e são preliminares.
 
-## Semana 0 — 10/11 a 13/11
+## Checkpoint 2 — resultados parciais
 
-- [x] **T00 · Baixar o dataset** (humano, com conta no Kaggle). Feito: zip de 2,2 GB com MD5 igual ao do Kaggle, extraído em `dados/NeuralFilmGrainRendering/` (8.800 PNGs e 2 JSONs).
-  Pelo site ou pela API: `pip install kaggle`, colocar o token em `~/.kaggle/kaggle.json` e rodar
-  `kaggle datasets download -d gwilhermlsn/neuralfilmgrainrendering -p dados/ --unzip`.
-  Opcional: pedir o FilmGrain (InterDigital) por e-mail para filmgrainmanagement@interdigital.com.
-  *Aceite:* dados em `dados/`; tamanho e licença do Kaggle registrados em `docs/decisoes.md`.
+- [ ] **01 Dados e divisão** (`notebooks/01_dados/`): obter dataset via KaggleHub, indexar pares e raios, usar fotografias, preservar `test` oficial e tirar 15% das limpas de `train` para ajuste (semente 42). Exportar `dados/divisao.csv` e manifesto com caminhos relativos. **Aceite:** nenhuma limpa em dois conjuntos; contagens por conjunto/faixa; cinco faixas no teste; versão registrada.
+- [ ] **02 Espectro e H1** (`notebooks/02_espectro/`): no ajuste, PSD de Welch do resíduo e controle branco de igual desvio, perfis radiais, planura e meia potência. Exportar `resultados/h1_planura.csv`, figuras e PSDs para Wiener. **Aceite:** amostras por faixa, gráficos rotulados e veredito preliminar com números verificados.
+- [ ] **03 Clássicos e Wiener** (`notebooks/03_classicos/`): média, mediana, passa-baixa gaussiano na DFT 2D e Wiener com PSD do ajuste. Calibrar grades só no ajuste; ampliar quando o ótimo cair na borda ou justificar. Exportar `resultados/parametros.json` e métricas de ajuste. **Aceite:** identidade do Wiener com ruído zero; parâmetros rastreáveis; comparação pareada nas mesmas imagens.
+- [ ] **04 DnCNN** (`notebooks/04_dncnn/`): obter pesos KAIR sem versioná-los; medir pré-treinada; ajustar no treino e escolher ponto pelo ajuste. Salvar curva, tempo e métricas. **Aceite:** execução e contagens registradas; comparação pré/ajustada no ajuste; pesos persistidos fora do Git.
+- [ ] **05 Avaliação sintética** (`notebooks/05_avaliacao/`): avaliar granulada e métodos disponíveis nas mesmas imagens de `test`, com PSNR, SSIM e tempo. Exportar `resultados/resultados.csv`, `resultados/resumo.csv` e figuras. **Aceite:** uma linha por imagem/método, contagens conferidas, parâmetros documentados. Se a rede ajustada faltar, identificar o resultado como parcial e não declarar H2 final.
+- [ ] Preparar slides do checkpoint 2 usando somente CSVs e figuras verificados; informar protocolo, amostras, resultados preliminares e pendências.
 
-- [x] **T01 · Esqueleto do repositório**. Feito: dependências instaladas e autoteste dos filtros ok (ruidosa 20,58 dB; passa-baixa 27,11 dB); `src/__init__.py` não foi necessário.
-  Conferir `CLAUDE.md`, `.gitignore`, `requirements.txt`, `configs/config.yaml`. Criar `src/__init__.py` vazio se precisar.
-  *Aceite:* `pip install -r requirements.txt` funciona; `python src/filtros.py` imprime o autoteste sem erro.
+## Após o checkpoint 2
 
-- [x] **T02 · Escolher os filmes reais**. Feito em 12/11: `dados/reais/candidatos.csv` com 3 escolhidos (Potemkin, Phantom of the Opera, Trader Thorne) e 2 reservas; 5 trechos de 20 s por filme em `dados/reais/trechos/`. Ressalva: o grão é claro no Potemkin, fraco no Phantom (aspecto de VHS) e o Trader Thorne é entrelaçado; mantidos por decisão do grupo.
-  Usar o pacote `internetarchive` (`pip install internetarchive`; comando `ia`) para buscar na coleção `prelinger` filmes P&B em película, com grão visível e licença de domínio público. Listar 5 candidatos com URL, ano, formato e tamanho do maior arquivo disponível.
-  *Aceite:* `dados/reais/candidatos.csv` com 5 filmes; o grupo escolhe 3.
+- [ ] Quadros reais e H3: registrar fontes e tempos, medir ruído residual e nitidez, comparar rankings. Pode ser seção de `05_avaliacao` ou notebook `06_reais`, documentado antes de criar.
+- [ ] Análise final de H1–H3: aplicar critérios fixados, inclusive para hipóteses refutadas ou inconclusivas, e produzir figuras qualitativas.
+- [ ] Relatório e slides finais: atualizar somente o conteúdo das seções existentes em `../readme.md` e conferir números com `resultados/`. Entrega prevista: 04/12/2026.
 
-- [x] **T03 · Introdução e Metodologia definidas no README (até 13/11, pedido do professor)**. Feito em 12/11: critérios de H1–H3 fixados, AED preenchida, checkpoint 1 só com fotografias.
-  Fechar os critérios abertos das hipóteses H1–H3 e preencher a AED. A AED depende da parte de inspeção da T10, que fica adiantada para esta semana.
-  *Aceite:* nenhum `[A preencher]` em Introdução e Metodologia; critério de cada hipótese sem ambiguidade; decisões em `docs/decisoes.md`.
+Não mude divisão, hipóteses, métricas ou métodos sem decisão do grupo registrada em `decisoes.md`. Não marque tarefa concluída com base só em código escrito ou outputs antigos. Cada saída deve indicar notebook produtor, versão do dataset, semente, parâmetros e tamanho da amostra. Leia `../AGENTS.md` antes de editar.
 
-## Semana 1 — 13/11 a 19/11
+## Implementação disponível em 18/11/2026
 
-- [ ] **T10 · `src/dados.py`: leitura, faixas e divisão**
-  Inspecionar o dataset e registrar em `docs/decisoes.md`: pastas e divisões existentes, nº de imagens limpas e granuladas, resolução, formato.
-  Funções:
-  - `listar_pares(raiz)` → DataFrame com `id_limpa`, `caminho_limpa`, `caminho_granulada`, `raio`, `faixa`, lendo o `hyperparameters.json` de cada pasta granulada (campos `img_name`, `seed`, `radius`).
-  - `faixa_do_raio(raio)` → 0 a 4, pelos limites de `configs/config.yaml`.
-  - `carregar_cinza(caminho)` → float64 0–255.
-  - `dividir(df, semente=42)` → coluna `conjunto` (treino/ajuste/teste) **por `id_limpa`**; usar a divisão oficial (teste = `test`; ajuste = 15% das limpas de `train`), só com as fotografias enquanto `usar_sinteticas` for `false`. Salvar `dados/divisao.csv`.
-  *Aceite:* nenhuma `id_limpa` em dois conjuntos (verificação automática no `__main__`); contagem por conjunto e faixa impressa; todas as faixas presentes no teste.
-
-- [ ] **T11 · Plano B, só se T00 falhar**
-  Gerar pares com o código em GPU de Newson et al. (via `dataset.py` do repositório Neural Film Grain Rendering) ou com `silvergrain[gpu]`, no Colab, sobre BSD68 + Set12 (github.com/cszn/DnCNN, pasta `testsets`), com raios entre 0,025 e 0,8, no mesmo formato (pasta limpa, pasta granulada, `hyperparameters.json`).
-  *Aceite:* `src/dados.py` lê os pares gerados sem mudanças.
-
-- [ ] **T12 · `src/espectro.py`: análise do grão (H1)**
-  Funções: `psd_welch(img, bloco=64)` (janela de Hann, média de |DFT|²), `perfil_radial(psd)`, `planura_espectral(psd)`.
-  No conjunto de ajuste, por faixa: PSD média do resíduo (granulada − limpa) e de um controle (ruído gaussiano branco com o mesmo desvio padrão, mesma semente, processado igual).
-  Figuras: mapa da PSD (log, com `fftshift`) por faixa; perfis radiais das 5 faixas + controle no mesmo gráfico. Tabela: planura por faixa vs. controle e frequência de meia potência por faixa (critério da H1).
-  Extra: desvio padrão do resíduo em função da intensidade da limpa (10 faixas de intensidade).
-  *Aceite:* figuras em `resultados/figuras/`; tabela `resultados/h1_planura.csv`; frase de conclusão sobre H1 em `docs/decisoes.md`.
-
-- [ ] **T13 · `src/wiener.py`: Wiener em frequência**
-  `estimar_psds(pares_ajuste, faixa, bloco)` → (S_x, S_n); `wiener_blocos(img, S_x, S_n, bloco, escala=1.0)` com janela de Hann, sobreposição de 50% e overlap-add normalizado pela soma das janelas.
-  *Aceite:* teste de sanidade no `__main__`: com S_n = 0 a saída é igual à entrada (erro máximo < 1e-6); em uma imagem do ajuste, PSNR do Wiener > PSNR da granulada.
-
-- [ ] **T14 · `src/ajustar.py`: escolha de parâmetros**
-  Para cada faixa e cada método clássico, testar a grade de `configs/config.yaml` no conjunto de ajuste e escolher o maior PSNR médio. Se o melhor ficar na borda da grade, ampliar a grade e repetir. Salvar `resultados/parametros.json`.
-  *Aceite:* JSON com 4 métodos × 5 faixas; nenhum escolhido na borda (ou justificativa registrada).
-
-## Semana 2 — 20/11 a 26/11
-
-- [ ] **T20 · DnCNN pré-treinada no teste**
-  Usar `src/dncnn.py` (já testado) com `pesos/dncnn_gray_blind.pth`.
-  *Aceite:* roda em 3 imagens do teste e imprime PSNR antes/depois.
-
-- [ ] **T21 · `src/treinar_dncnn.py` + `notebooks/finetuning_colab.ipynb`**
-  Partir de `dncnn_gray_blind.pth`; recortes aleatórios 64×64 do conjunto de treino (todas as faixas misturadas), aumento com giros e espelhamentos, perda MSE, Adam lr 1e-4, lote 64. Validar no conjunto de ajuste a cada N iterações e salvar o melhor em `pesos/dncnn_grao.pth`. Registrar curva de treino (CSV + figura). Orçamento: até 1 h de GPU.
-  *Aceite:* PSNR no ajuste da DnCNN ajustada > PSNR da pré-treinada; curva salva; orçamento usado registrado.
-
-- [ ] **T22 · `src/avaliar.py`: avaliação completa no teste**
-  Métodos: `granulada`, `media`, `mediana`, `passa_baixa`, `wiener`, `dncnn_pre`, `dncnn_ajustada`. Para cada (imagem granulada, método): PSNR, SSIM, tempo, com `raio` e `faixa`. Saída `resultados/resultados.csv` e `resultados/resumo.csv` (média e desvio por método e faixa). Aceitar `--limite N`.
-  *Aceite:* CSV completo; resumo impresso; tempo total registrado.
-
-## Semana 3 — 27/11 a 03/12
-
-- [ ] **T30 · `src/reais.py`: quadros reais (H3)**
-  Baixar os 3 filmes escolhidos (maior qualidade), extrair ~20 quadros por filme com `ffmpeg`, converter para cinza, recortar 512×512. Registrar `dados/reais/fontes.csv`.
-  Métricas por quadro e método: ruído residual (`estimate_sigma` em regiões planas) e nitidez (variância do laplaciano em regiões de borda). Máscaras de regiões planas/bordas pelo gradiente da imagem original. Para o Wiener, usar a PSD da faixa cujo perfil radial mais se parece com o do grão real (medido em regiões planas).
-  *Aceite:* `resultados/reais.csv`; ranking dos métodos; correlação de Spearman com o ranking do dataset.
-
-- [ ] **T31 · `src/analise.py`: respostas às hipóteses**
-  - H1: figura dos perfis radiais + tabela de planura.
-  - H2: gráfico PSNR × faixa (uma linha por método) e tabela; Wilcoxon pareado entre melhor clássico e cada rede quando a diferença < 0,5 dB. Extra: PSNR × raio (32 valores).
-  - H3: tabela dos rankings dataset vs. reais + Spearman.
-  - Figura qualitativa: mesmo recorte com zoom em todos os métodos (uma faixa baixa e uma alta) e um quadro real.
-  *Aceite:* cada hipótese com veredito (confirmada / refutada / inconclusiva) e a evidência em `docs/resultados.md`.
-
-## Reta final — em paralelo com a semana 3, até a entrega em 04/12
-
-- [ ] **T40 · Relatório e slides** (humano, com apoio do Claude Code para tabelas e figuras)
-  O relatório é o `README.md`, na estrutura exigida pela disciplina: preencher AED, Resultados, Discussão e Conclusão, hoje marcados com `[A preencher]`.
-  *Aceite:* figuras finais em `resultados/figuras/`; números do relatório batem com `resultados/resumo.csv`.
+Os cinco notebooks numerados foram escritos e os outputs começam vazios. Verificada sintaxe de todas as células, identidade numérica do Wiener para blocos 32/64 (erro < 1e-6) e integração de espectro/ajuste clássico com dados artificiais temporários, descartados após o teste. Não foram executados download completo, treino PyTorch nem avaliação no dataset real. As tarefas acima seguem pendentes até as execuções humanas e inspeção dos artefatos.

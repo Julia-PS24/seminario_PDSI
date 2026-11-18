@@ -1,5 +1,6 @@
 # dados e pesos (grandes, e o FilmGrain não pode ser redistribuído)
 dados/*
+!dados/README.md
 !dados/divisao.csv
 !dados/reais/
 dados/reais/*
@@ -12,6 +13,10 @@ pesos/
 
 # resultados intermediários (versionar só os finais, leves)
 resultados/tmp/
+checkpoint1_outputs/
+film_grain_outputs/
+**/checkpoint1_outputs/
+**/film_grain_outputs/
 
 # Python
 __pycache__/

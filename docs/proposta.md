@@ -1,5 +1,7 @@
 # Proposta — Remoção de granulação de filme: filtros clássicos vs. redes neurais
 
+> Documento de concepção. O fluxo executável atual usa notebooks e KaggleHub; veja `../notebooks/README.md` e `../AGENTS.md`. Descrições de scripts, download manual ou caminhos locais abaixo registram o planejamento original e não substituem a metodologia aprovada no `../readme.md`.
+
 Seminário de INF0413 — Processamento Digital de Sinais e Imagens (UFG), 2026/2.
 Equipe: Júlia Souza, Gustavo Duarte, Ana Lowe, Jamily Vieira Gonçalves.
 

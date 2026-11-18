@@ -1,0 +1,10 @@
+# Documentação do projeto
+
+- `../readme.md`: relatório da disciplina e metodologia vigente; preserve a estrutura de seções.
+- `proposta.md`: justificativa, referências e desenho original do estudo. Consulte quando precisar entender o porquê das escolhas.
+- `decisoes.md`: decisões já tomadas, sobretudo divisão, filmes e critérios das hipóteses. Registre mudanças novas aqui.
+- `plano.md`: tarefas e critérios de aceite, agora organizados por notebooks.
+- `historico.md`: evolução do tema.
+- `../AGENTS.md`: regras de execução e colaboração para agentes.
+
+Leia apenas os documentos pertinentes à etapa; consulte o README da pasta de notebook correspondente para entradas e saídas.

@@ -1,0 +1,31 @@
+# Notebooks experimentais
+
+Cada etapa é um notebook executável de cima para baixo no Colab ou Jupyter. **Não é necessário consolidar o código em um notebook único.** O intercâmbio ocorre por arquivos em `../resultados/`; `05_avaliacao` lê os artefatos anteriores e gera tabelas e figuras para o relatório e os slides.
+
+| Ordem | Pasta | Entrada | Saída esperada |
+| --- | --- | --- | --- |
+| 1 | `01_dados/` | KaggleHub | `dados/divisao.csv` e manifesto de pares |
+| 2 | `02_espectro/` | divisão e dataset | `resultados/h1_planura.csv` e figuras de PSD |
+| 3 | `03_classicos/` | divisão, dataset e PSD de ajuste | parâmetros e métricas dos clássicos |
+| 4 | `04_dncnn/` | divisão, dataset e pesos de origem | curva, pesos locais e métricas da rede |
+| 5 | `05_avaliacao/` | métricas das etapas anteriores | tabelas, comparações e figuras finais |
+
+As pastas numeradas contêm os cinco notebooks do checkpoint 2. Execute-os na ordem. O código foi preparado para execução pelo grupo; resultados experimentais ainda precisam ser produzidos. `exploracao/` guarda trabalho anterior e `../checkpoints/` guarda o que foi apresentado.
+
+## Uso no Colab sem montar um projeto inteiro
+
+Abra o `.ipynb` diretamente pelo GitHub no Colab, como já faz. Execute a célula inicial de configuração. O dataset é baixado ou reutilizado pelo KaggleHub na sessão. Para uma etapa que lê um CSV pequeno da anterior, use a cópia versionada em `resultados/` ou faça upload desse arquivo à sessão. Para pesos grandes, use o Google Drive ou outro armazenamento persistente e informe o caminho na célula inicial. Saídas em `/content` desaparecem quando a sessão termina: baixe os arquivos relevantes ou salve em Drive. O notebook deve mostrar claramente o destino usado.
+
+No Jupyter local, abra o mesmo arquivo, selecione o ambiente Python com as dependências e execute de cima para baixo. Use caminhos relativos ao repositório para os artefatos pequenos. Em ambos os ambientes, notebooks não dividem variáveis ou estado de kernel; os contratos são arquivos e colunas documentados nos READMEs das etapas.
+
+Antes de chamar um resultado de final, rode a etapa no protocolo completo, registre amostras, semente, versão do dataset e parâmetros, e confira os CSVs exportados. Resultados de `exploracao/` e `checkpoints/` são históricos.
+
+## Primeiro uso
+
+Publique a estrutura nova no fork antes de abrir os notebooks no Colab: a célula inicial clona `gus-drt/seminario_PDSI` quando não encontra o projeto. Em repositório privado, use um clone autenticado e informe `RAIZ_MANUAL`; não coloque token em célula versionada. No Jupyter, abra o notebook dentro do clone.
+
+Execute 01, salve `dados/divisao.csv` e `resultados/manifesto_pares.csv`. Execute 02 e salve `espectros.json`, `h1_planura.csv`, as figuras e `02_execucao.json`. Execute 03 e salve `parametros.json`, `ajuste_classicos.csv` e `03_execucao.json`. Esses arquivos devem estar presentes no clone usado pela etapa seguinte. Execute 04 em GPU, preserve os pesos fora do Git e publique a curva e `04_execucao.json`. Por fim execute 05. Publique sempre os arquivos de uma execução juntos; não misture CSVs de divisões diferentes.
+
+`LIMITE_POR_FAIXA=None` executa o conjunto completo. Um inteiro faz piloto estratificado; o manifesto registra essa escolha. O teste completo exige etapas de ajuste completas. Em 03, se houver ótimo na borda, amplie a grade e execute novamente ou justifique a escolha na configuração de 05. Em 05, `INCLUIR_AJUSTADA=False` permite comparação parcial explícita enquanto o treino não está pronto.
+
+Não há execução completa automática dos notebooks durante a reorganização: os experimentos serão executados e inspecionados pelo grupo. Outputs começam vazios.
