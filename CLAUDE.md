@@ -114,4 +114,5 @@ Sempre rodar **a partir da raiz do repositório**. Pesos da DnCNN:
 - [x] Critérios de H1–H3 fixados (12/11/2026).
 - [x] Checkpoint 1 usa só as fotografias (12/11/2026). O uso do dataset inteiro, com as sintéticas, será avaliado para o checkpoint 2.
 - [x] Checkpoint 1 (13/11/2026): Introdução e Metodologia fechadas no README; link dos slides em Apresentações.
-- [ ] Demais tarefas: ver `docs/plano.md` (próxima: T02, escolha dos filmes reais).
+- [x] T02: filmes reais escolhidos (Potemkin, Phantom of the Opera, Trader Thorne), trechos extraídos, recortes 256×256 (12/11/2026).
+- [ ] Demais tarefas: ver `docs/plano.md` (próxima: T10, `src/dados.py`).
