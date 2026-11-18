@@ -1,0 +1,164 @@
+{
+  "notebook": "notebooks\\03_classicos\\03_filtros_e_wiener.ipynb",
+  "notebook_sha256": "658fe6c1f9d9bfe5f31722dd921afdfd462af86f253aefd0225c833e8ba89d6a",
+  "artefatos_sha256": {
+    "resultados\\espectros.json": "6c67561657d2046150f094b61ded7b4e9df29a3a5a00ef600d954b98e5c509cd",
+    "resultados\\parametros.json": "2a49e03b0770b4b292f90d59a0c18d94f7787e21f2620be27b72be436bb73fff"
+  },
+  "etapa": "03",
+  "dataset": "gwilhermlsn/neuralfilmgrainrendering/versions/2",
+  "semente": 42,
+  "piloto": false,
+  "limite_por_faixa": null,
+  "data_utc": "2026-11-18T22:47:36.616527+00:00",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "plataforma": "Windows-11-10.0.26200-SP0",
+  "versoes": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "scikit-image": "0.26.0"
+  },
+  "divisao_sha256": "32ff47e4bbefde0fa880b1d02e5ca88be2d1b46f0b33de0f8512a32dcd48e544",
+  "n": 300,
+  "grade": {
+    "media": [
+      3,
+      5,
+      7,
+      9
+    ],
+    "mediana": [
+      3,
+      5,
+      7
+    ],
+    "passa_baixa": [
+      0.05,
+      0.08,
+      0.12,
+      0.16,
+      0.22,
+      0.3,
+      0.45
+    ],
+    "wiener": [
+      {
+        "bloco": 32,
+        "escala": 0.5
+      },
+      {
+        "bloco": 32,
+        "escala": 1.0
+      },
+      {
+        "bloco": 32,
+        "escala": 1.5
+      },
+      {
+        "bloco": 32,
+        "escala": 2.0
+      },
+      {
+        "bloco": 64,
+        "escala": 0.5
+      },
+      {
+        "bloco": 64,
+        "escala": 1.0
+      },
+      {
+        "bloco": 64,
+        "escala": 1.5
+      },
+      {
+        "bloco": 64,
+        "escala": 2.0
+      }
+    ]
+  },
+  "bordas": [
+    {
+      "faixa": 0,
+      "metodo": "media",
+      "parametro": 3
+    },
+    {
+      "faixa": 0,
+      "metodo": "mediana",
+      "parametro": 3
+    },
+    {
+      "faixa": 0,
+      "metodo": "passa_baixa",
+      "parametro": 0.45
+    },
+    {
+      "faixa": 0,
+      "metodo": "wiener",
+      "parametro": {
+        "bloco": 32,
+        "escala": 0.5
+      }
+    },
+    {
+      "faixa": 2,
+      "metodo": "mediana",
+      "parametro": 7
+    },
+    {
+      "faixa": 2,
+      "metodo": "wiener",
+      "parametro": {
+        "bloco": 64,
+        "escala": 2.0
+      }
+    },
+    {
+      "faixa": 3,
+      "metodo": "media",
+      "parametro": 9
+    },
+    {
+      "faixa": 3,
+      "metodo": "mediana",
+      "parametro": 7
+    },
+    {
+      "faixa": 3,
+      "metodo": "passa_baixa",
+      "parametro": 0.05
+    },
+    {
+      "faixa": 3,
+      "metodo": "wiener",
+      "parametro": {
+        "bloco": 64,
+        "escala": 2.0
+      }
+    },
+    {
+      "faixa": 4,
+      "metodo": "media",
+      "parametro": 9
+    },
+    {
+      "faixa": 4,
+      "metodo": "mediana",
+      "parametro": 7
+    },
+    {
+      "faixa": 4,
+      "metodo": "passa_baixa",
+      "parametro": 0.05
+    },
+    {
+      "faixa": 4,
+      "metodo": "wiener",
+      "parametro": {
+        "bloco": 64,
+        "escala": 2.0
+      }
+    }
+  ]
+}

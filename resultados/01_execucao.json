@@ -1,0 +1,30 @@
+{
+  "notebook": "notebooks\\01_dados\\01_dados_e_divisao.ipynb",
+  "notebook_sha256": "c0612a39208dbf4595838e252f8e24f47c9e339a37774c4f8abf3fa84ad861fa",
+  "artefatos_sha256": {},
+  "etapa": "01",
+  "dataset": "gwilhermlsn/neuralfilmgrainrendering/versions/2",
+  "semente": 42,
+  "piloto": false,
+  "limite_por_faixa": null,
+  "data_utc": "2026-11-18T22:38:58.792473+00:00",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "plataforma": "Windows-11-10.0.26200-SP0",
+  "versoes": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "scikit-image": "0.26.0"
+  },
+  "divisao_sha256": "32ff47e4bbefde0fa880b1d02e5ca88be2d1b46f0b33de0f8512a32dcd48e544",
+  "contagens": {
+    "ajuste": 300,
+    "teste": 2000,
+    "treino": 1700
+  },
+  "imagens": {
+    "ajuste": 15,
+    "teste": 100,
+    "treino": 85
+  }
+}
