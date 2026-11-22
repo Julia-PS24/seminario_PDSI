@@ -1,6 +1,6 @@
 {
   "notebook": "notebooks\\02_espectro\\02_analise_espectral.ipynb",
-  "notebook_sha256": "82046c9230f2eedd82e6d046c4402e19ab63edc91315786e8e1a3bd6fa6439c7",
+  "notebook_sha256": "9daf40312424c04789d49a88c50448173e03cdd476e840732a66ba5daa5427d8",
   "artefatos_sha256": {
     "resultados\\espectros.json": "6c67561657d2046150f094b61ded7b4e9df29a3a5a00ef600d954b98e5c509cd"
   },
@@ -9,12 +9,12 @@
   "semente": 42,
   "piloto": false,
   "limite_por_faixa": null,
-  "data_utc": "2026-11-18T22:40:53.249883+00:00",
-  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
-  "plataforma": "Windows-11-10.0.26200-SP0",
+  "data_utc": "2026-11-18T23:17:09.508514+00:00",
+  "python": "3.11.11 (main, Dec  6 2024, 18:05:41) [MSC v.1942 64 bit (AMD64)]",
+  "plataforma": "Windows-10-10.0.26200-SP0",
   "versoes": {
-    "numpy": "2.5.5",
-    "scipy": "1.18.1",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
     "pandas": "3.1.1",
     "scikit-image": "0.26.0"
   },

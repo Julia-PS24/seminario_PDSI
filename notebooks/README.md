@@ -10,7 +10,7 @@ Cada etapa é um notebook executável de cima para baixo no Colab ou Jupyter. **
 | 4 | `04_dncnn/` | divisão, dataset e pesos de origem | curva, pesos locais e métricas da rede |
 | 5 | `05_avaliacao/` | métricas das etapas anteriores | tabelas, comparações e figuras finais |
 
-As pastas numeradas contêm os cinco notebooks do checkpoint 2. Execute-os na ordem. O código foi preparado para execução pelo grupo; resultados experimentais ainda precisam ser produzidos. `exploracao/` guarda trabalho anterior e `../checkpoints/` guarda o que foi apresentado.
+As pastas numeradas contêm os cinco notebooks do checkpoint 2. Execute-os na ordem. As etapas 01–05 foram executadas e as saídas do teste foram verificadas; a revisão humana da interpretação e dos materiais permanece pendente. `exploracao/` guarda trabalho anterior e `../checkpoints/` guarda o que foi apresentado.
 
 ## Uso no Colab sem montar um projeto inteiro
 
@@ -28,4 +28,4 @@ Execute 01, salve `dados/divisao.csv` e `resultados/manifesto_pares.csv`. Execut
 
 `LIMITE_POR_FAIXA=None` executa o conjunto completo. Um inteiro faz piloto estratificado; o manifesto registra essa escolha. O teste completo exige etapas de ajuste completas. Em 03, se houver ótimo na borda, amplie a grade e execute novamente ou justifique a escolha na configuração de 05. Em 05, `INCLUIR_AJUSTADA=False` permite comparação parcial explícita enquanto o treino não está pronto.
 
-Não há execução completa automática dos notebooks durante a reorganização: os experimentos serão executados e inspecionados pelo grupo. Outputs começam vazios.
+Na criação, os notebooks foram entregues sem outputs. Desde então, o grupo executou as cinco etapas; os registros e CSVs em `resultados/` documentam as execuções.

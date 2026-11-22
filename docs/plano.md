@@ -9,11 +9,11 @@ O relatório `../readme.md` contém a metodologia. `decisoes.md` registra os cri
 
 ## Checkpoint 2 — resultados parciais
 
-- [ ] **01 Dados e divisão** (`notebooks/01_dados/`): obter dataset via KaggleHub, indexar pares e raios, usar fotografias, preservar `test` oficial e tirar 15% das limpas de `train` para ajuste (semente 42). Exportar `dados/divisao.csv` e manifesto com caminhos relativos. **Aceite:** nenhuma limpa em dois conjuntos; contagens por conjunto/faixa; cinco faixas no teste; versão registrada.
-- [ ] **02 Espectro e H1** (`notebooks/02_espectro/`): no ajuste, PSD de Welch do resíduo e controle branco de igual desvio, perfis radiais, planura e meia potência. Exportar `resultados/h1_planura.csv`, figuras e PSDs para Wiener. **Aceite:** amostras por faixa, gráficos rotulados e veredito preliminar com números verificados.
-- [ ] **03 Clássicos e Wiener** (`notebooks/03_classicos/`): média, mediana, passa-baixa gaussiano na DFT 2D e Wiener com PSD do ajuste. Calibrar grades só no ajuste; ampliar quando o ótimo cair na borda ou justificar. Exportar `resultados/parametros.json` e métricas de ajuste. **Aceite:** identidade do Wiener com ruído zero; parâmetros rastreáveis; comparação pareada nas mesmas imagens.
-- [ ] **04 DnCNN** (`notebooks/04_dncnn/`): obter pesos KAIR sem versioná-los; medir pré-treinada; ajustar no treino e escolher ponto pelo ajuste. Salvar curva, tempo e métricas. **Aceite:** execução e contagens registradas; comparação pré/ajustada no ajuste; pesos persistidos fora do Git.
-- [ ] **05 Avaliação sintética** (`notebooks/05_avaliacao/`): avaliar granulada e métodos disponíveis nas mesmas imagens de `test`, com PSNR, SSIM e tempo. Exportar `resultados/resultados.csv`, `resultados/resumo.csv` e figuras. **Aceite:** uma linha por imagem/método, contagens conferidas, parâmetros documentados. Se a rede ajustada faltar, identificar o resultado como parcial e não declarar H2 final.
+- [x] **01 Dados e divisão** (`notebooks/01_dados/`): obter dataset via KaggleHub, indexar pares e raios, usar fotografias, preservar `test` oficial e tirar 15% das limpas de `train` para ajuste (semente 42). Exportar `dados/divisao.csv` e manifesto com caminhos relativos. **Aceite:** nenhuma limpa em dois conjuntos; contagens por conjunto/faixa; cinco faixas no teste; versão registrada.
+- [x] **02 Espectro e H1** (`notebooks/02_espectro/`): no ajuste, PSD de Welch do resíduo e controle branco de igual desvio, perfis radiais, planura e meia potência. Exportar `resultados/h1_planura.csv`, figuras e PSDs para Wiener. **Aceite:** amostras por faixa, gráficos rotulados e veredito preliminar com números verificados.
+- [x] **03 Clássicos e Wiener** (`notebooks/03_classicos/`): média, mediana, passa-baixa gaussiano na DFT 2D e Wiener com PSD do ajuste. Calibrar grades só no ajuste; ampliar quando o ótimo cair na borda ou justificar. Exportar `resultados/parametros.json` e métricas de ajuste. **Aceite:** identidade do Wiener com ruído zero; parâmetros rastreáveis; comparação pareada nas mesmas imagens.
+- [x] **04 DnCNN** (`notebooks/04_dncnn/`): obter pesos KAIR sem versioná-los; medir pré-treinada; ajustar no treino e escolher ponto pelo ajuste. Salvar curva, tempo e métricas. **Aceite:** execução e contagens registradas; comparação pré/ajustada no ajuste; pesos persistidos fora do Git.
+- [x] **05 Avaliação sintética** (`notebooks/05_avaliacao/`): avaliar granulada e métodos disponíveis nas mesmas imagens de `test`, com PSNR, SSIM e tempo. Exportar `resultados/resultados.csv`, `resultados/resumo.csv` e figuras. **Aceite:** uma linha por imagem/método, contagens conferidas, parâmetros documentados. Se a rede ajustada faltar, identificar o resultado como parcial e não declarar H2 final.
 - [ ] Preparar slides do checkpoint 2 usando somente CSVs e figuras verificados; informar protocolo, amostras, resultados preliminares e pendências.
 
 ## Após o checkpoint 2
@@ -27,3 +27,20 @@ Não mude divisão, hipóteses, métricas ou métodos sem decisão do grupo regi
 ## Implementação disponível em 18/11/2026
 
 Os cinco notebooks numerados foram escritos e os outputs começam vazios. Verificada sintaxe de todas as células, identidade numérica do Wiener para blocos 32/64 (erro < 1e-6) e integração de espectro/ajuste clássico com dados artificiais temporários, descartados após o teste. Não foram executados download completo, treino PyTorch nem avaliação no dataset real. As tarefas acima seguem pendentes até as execuções humanas e inspeção dos artefatos.
+
+## Histórico de evidências em 22/11/2026 — antes do teste
+
+O parágrafo anterior descreve o estado na implementação inicial. Desde então, o grupo executou as etapas e gerou os artefatos abaixo:
+
+- Análise espectral: `resultados/h1_planura.csv` contém 300 pares de ajuste. A planura é menor que a do controle nas cinco faixas; a frequência de meia potência cai 56,52% entre as faixas 0 e 4. Os critérios de H1 foram satisfeitos nesse conjunto.
+- Segunda calibração: `resultados/ajuste_classicos.csv`, `parametros.json` e `03_execucao.json` registram a grade ampliada e os mesmos 300 pares. Wiener tem o maior PSNR de ajuste entre os clássicos nas cinco faixas, mas há seis escolhas na borda. A calibração ainda não está encerrada.
+- DnCNN: `resultados/dncnn_curva.csv` e `04_execucao.json` registram 2.000 passos via DirectML; melhor validação no passo 1.700, de 20,32 para 25,33 dB. Treinamento: 1.261,46 s; validação: 319,66 s. Não são métricas de teste.
+- Avaliação final: bloqueada pela verificação das bordas; H2 permanece pendente. H3 ainda exige a etapa dos filmes reais.
+
+Atualização após a terceira rodada: mediana 13/15 foi verificada, com ótimos internos em 11/13 nas faixas 3/4. A referência sem filtragem superou os clássicos na faixa 0. O grupo aprovou em 22/11/2026 a justificativa dos quatro limites restantes e o congelamento dos parâmetros para o checkpoint 2. Próximo passo: executar 05 e inspecionar os CSVs de teste antes de escrever conclusões de H2. Não repetir 01–04 nem recalibrar a partir do desempenho no teste.
+
+## Estado atual do checkpoint 2
+
+As etapas 01–05 foram executadas. A avaliação de 22/11/2026 contém 14.000 registros, sete casos nos mesmos 2.000 pares de teste, sem duplicações ou métricas ausentes. Os registros conferem com a divisão e os parâmetros/pesos inspecionados. H1 e H2 satisfizeram os critérios no dataset; H3 permanece pendente. O relatório da raiz foi atualizado e `relatorio_checkpoint2.md` apresenta a evolução e a comunicação dos resultados para revisão humana.
+
+Faltam a validação do texto e das figuras pela equipe, a preparação dos slides, seu link em Apresentações e o versionamento dos materiais aprovados. Não repetir a calibração com base nos resultados do teste. As seções históricas acima descrevem estados anteriores, não bloqueios atuais.

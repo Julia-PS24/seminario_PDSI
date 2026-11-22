@@ -1,0 +1,31 @@
+{
+  "notebook": "notebooks\\04_dncnn\\04_dncnn.ipynb",
+  "notebook_sha256": "7713e9906f0b3fad05767d458d6d54de71ab48cfb93098e2c0ad020525f9be77",
+  "artefatos_sha256": {},
+  "etapa": "04",
+  "dataset": "gwilhermlsn/neuralfilmgrainrendering/versions/2",
+  "semente": 42,
+  "piloto": false,
+  "limite_por_faixa": null,
+  "data_utc": "2026-11-18T23:51:46.477820+00:00",
+  "python": "3.11.11 (main, Dec  6 2024, 18:05:41) [MSC v.1942 64 bit (AMD64)]",
+  "plataforma": "Windows-10-10.0.26200-SP0",
+  "versoes": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.1.1",
+    "scikit-image": "0.26.0"
+  },
+  "divisao_sha256": "32ff47e4bbefde0fa880b1d02e5ca88be2d1b46f0b33de0f8512a32dcd48e544",
+  "dispositivo": "privateuseone:0",
+  "torch_versao": "2.4.1+cpu",
+  "treinou": true,
+  "psnr_pre_ajuste": 20.320603334170645,
+  "melhor_psnr_ajuste": 25.328134538515446,
+  "treino_s": 1261.463703900039,
+  "validacao_s": 319.6596533000029,
+  "passos_max": 2000,
+  "lote": 64,
+  "taxa": 0.0001,
+  "pesos_sha256": "60674ea846db6c05d960a2bacbfe3b786e770c05b3f602e72384e4788757e549"
+}

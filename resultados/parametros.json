@@ -2,10 +2,10 @@
   "0": {
     "media": 3,
     "mediana": 3,
-    "passa_baixa": 0.45,
+    "passa_baixa": 0.8,
     "wiener": {
       "bloco": 32,
-      "escala": 0.5
+      "escala": 0.125
     }
   },
   "1": {
@@ -28,7 +28,7 @@
   },
   "3": {
     "media": 9,
-    "mediana": 7,
+    "mediana": 11,
     "passa_baixa": 0.05,
     "wiener": {
       "bloco": 64,
@@ -36,8 +36,8 @@
     }
   },
   "4": {
-    "media": 9,
-    "mediana": 7,
+    "media": 11,
+    "mediana": 13,
     "passa_baixa": 0.05,
     "wiener": {
       "bloco": 64,
