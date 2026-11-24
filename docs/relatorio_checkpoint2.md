@@ -139,6 +139,4 @@ Evitar afirmações como “funciona em filmes reais”, “a rede é sempre mai
 
 ## 9. O que falta para fechar a entrega
 
-A equipe deve validar este documento, o relatório da raiz e as figuras; produzir os slides e inserir o link correspondente no relatório; revisar o conjunto de arquivos antes do commit/push e decidir sobre o PR com as colegas. A antiga ideia de excluir a execução 04 foi revista: código portátil e outputs verificados podem ser versionados; ambientes virtuais, dados grandes e pesos continuam fora do Git. Para a etapa seguinte, falta implementar e avaliar os filmes reais e responder H3.
-
-Fontes para conferência: [relatório da disciplina](../readme.md), [decisões](decisoes.md), [plano](plano.md), [guia de resultados](../resultados/README.md), [métricas individuais](../resultados/resultados.csv), [resumo por faixa](../resultados/resumo.csv) e [comparações de H2](../resultados/h2_comparacoes.csv).
+A equipe deve validar este documento, o relatório da raiz e as figuras; produzir os slides e inserir o link correspondente no relatório; revisar o conjunto de arquivos antes do commit/push e decidir sobre o PR com a equipe. Para a etapa seguinte, falta implementar e avaliar os filmes reais e responder H3.
