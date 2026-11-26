@@ -1,0 +1,47 @@
+{
+  "0": {
+    "media": 3,
+    "mediana": 3,
+    "passa_baixa": 0.8,
+    "wiener": {
+      "bloco": 32,
+      "escala": 0.125
+    }
+  },
+  "1": {
+    "media": 5,
+    "mediana": 5,
+    "passa_baixa": 0.12,
+    "wiener": {
+      "bloco": 64,
+      "escala": 1.5
+    }
+  },
+  "2": {
+    "media": 7,
+    "mediana": 7,
+    "passa_baixa": 0.08,
+    "wiener": {
+      "bloco": 64,
+      "escala": 2.0
+    }
+  },
+  "3": {
+    "media": 9,
+    "mediana": 11,
+    "passa_baixa": 0.05,
+    "wiener": {
+      "bloco": 64,
+      "escala": 2.0
+    }
+  },
+  "4": {
+    "media": 11,
+    "mediana": 13,
+    "passa_baixa": 0.05,
+    "wiener": {
+      "bloco": 64,
+      "escala": 2.0
+    }
+  }
+}

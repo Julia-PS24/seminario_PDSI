@@ -1,0 +1,33 @@
+{
+  "notebook": "notebooks\\05_avaliacao\\05_avaliacao_e_figuras.ipynb",
+  "notebook_sha256": "91543ae2444b78888ab14231afd808b5419dcfd8d677921b84ed86863235d2a1",
+  "artefatos_sha256": {},
+  "etapa": "05",
+  "dataset": "gwilhermlsn/neuralfilmgrainrendering/versions/2",
+  "semente": 42,
+  "piloto": false,
+  "limite_por_faixa": null,
+  "data_utc": "2026-11-22T18:09:41.224772+00:00",
+  "python": "3.11.11 (main, Dec  6 2024, 18:05:41) [MSC v.1942 64 bit (AMD64)]",
+  "plataforma": "Windows-10-10.0.26200-SP0",
+  "versoes": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.1.1",
+    "scikit-image": "0.26.0"
+  },
+  "divisao_sha256": "32ff47e4bbefde0fa880b1d02e5ca88be2d1b46f0b33de0f8512a32dcd48e544",
+  "n": 2000,
+  "metodos": [
+    "granulada",
+    "media",
+    "mediana",
+    "passa_baixa",
+    "wiener",
+    "dncnn_pre",
+    "dncnn_ajustada"
+  ],
+  "dispositivo_rede": "privateuseone:0",
+  "justificativa_bordas": "Ap\u00f3s tr\u00eas rodadas no ajuste, os \u00f3timos da mediana nas faixas 3 e 4 ficaram no interior da grade. Restaram limites apenas na faixa 0. Kernel 3 \u00e9 a menor janela \u00edmpar n\u00e3o trivial de m\u00e9dia/mediana; kernel 1 equivale \u00e0 entrada, avaliada separadamente. Passa-baixa e Wiener favoreceram menor suaviza\u00e7\u00e3o ap\u00f3s amplia\u00e7\u00e3o, mas ficaram 0,053 e 0,044 dB abaixo da entrada no ajuste. Encerramos a busca para o checkpoint 2 com os melhores par\u00e2metros das grades investigadas, sem alegar \u00f3timo global e sem substituir sa\u00eddas dos filtros pela entrada. Decis\u00e3o aprovada em 22/11/2026.",
+  "parcial": false
+}

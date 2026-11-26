@@ -1,0 +1,149 @@
+{
+  "notebook": "notebooks\\03_classicos\\03_filtros_e_wiener.ipynb",
+  "notebook_sha256": "7420f98078a83131a69fb8dc1836f43eec049d3ab72afcbb8d72c6f76f5cda09",
+  "artefatos_sha256": {
+    "resultados\\espectros.json": "6c67561657d2046150f094b61ded7b4e9df29a3a5a00ef600d954b98e5c509cd",
+    "resultados\\parametros.json": "7a29839057b1610bc43a54fb9dbc20f0d93712ad25c89a505643e321c5388f6b"
+  },
+  "etapa": "03",
+  "dataset": "gwilhermlsn/neuralfilmgrainrendering/versions/2",
+  "semente": 42,
+  "piloto": false,
+  "limite_por_faixa": null,
+  "data_utc": "2026-11-22T17:29:11.969961+00:00",
+  "python": "3.11.11 (main, Dec  6 2024, 18:05:41) [MSC v.1942 64 bit (AMD64)]",
+  "plataforma": "Windows-10-10.0.26200-SP0",
+  "versoes": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.1.1",
+    "scikit-image": "0.26.0"
+  },
+  "divisao_sha256": "32ff47e4bbefde0fa880b1d02e5ca88be2d1b46f0b33de0f8512a32dcd48e544",
+  "n": 300,
+  "grade": {
+    "media": [
+      3,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15
+    ],
+    "mediana": [
+      3,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15
+    ],
+    "passa_baixa": [
+      0.02,
+      0.03,
+      0.04,
+      0.05,
+      0.08,
+      0.12,
+      0.16,
+      0.22,
+      0.3,
+      0.45,
+      0.6,
+      0.8
+    ],
+    "wiener": [
+      {
+        "bloco": 32,
+        "escala": 0.125
+      },
+      {
+        "bloco": 32,
+        "escala": 0.25
+      },
+      {
+        "bloco": 32,
+        "escala": 0.5
+      },
+      {
+        "bloco": 32,
+        "escala": 1.0
+      },
+      {
+        "bloco": 32,
+        "escala": 1.5
+      },
+      {
+        "bloco": 32,
+        "escala": 2.0
+      },
+      {
+        "bloco": 32,
+        "escala": 3.0
+      },
+      {
+        "bloco": 32,
+        "escala": 4.0
+      },
+      {
+        "bloco": 64,
+        "escala": 0.125
+      },
+      {
+        "bloco": 64,
+        "escala": 0.25
+      },
+      {
+        "bloco": 64,
+        "escala": 0.5
+      },
+      {
+        "bloco": 64,
+        "escala": 1.0
+      },
+      {
+        "bloco": 64,
+        "escala": 1.5
+      },
+      {
+        "bloco": 64,
+        "escala": 2.0
+      },
+      {
+        "bloco": 64,
+        "escala": 3.0
+      },
+      {
+        "bloco": 64,
+        "escala": 4.0
+      }
+    ]
+  },
+  "bordas": [
+    {
+      "faixa": 0,
+      "metodo": "media",
+      "parametro": 3
+    },
+    {
+      "faixa": 0,
+      "metodo": "mediana",
+      "parametro": 3
+    },
+    {
+      "faixa": 0,
+      "metodo": "passa_baixa",
+      "parametro": 0.8
+    },
+    {
+      "faixa": 0,
+      "metodo": "wiener",
+      "parametro": {
+        "bloco": 32,
+        "escala": 0.125
+      }
+    }
+  ]
+}

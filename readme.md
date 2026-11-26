@@ -21,7 +21,7 @@ A granulação de filme é a textura aleatória deixada pelos cristais de prata 
 
 Medimos o espectro de potência do grão com a DFT 2D, por faixa de raio, no Neural Film Grain Rendering Dataset, que traz pares limpo/granulado em tons de cinza. Comparamos filtros clássicos (média, mediana, passa-baixa gaussiano e um filtro de Wiener desenhado com o espectro medido) com a rede DnCNN, antes e depois de ajustá-la ao grão. A avaliação usa PSNR, SSIM e tempo no dataset, e métricas sem referência em quadros reais de filmes em domínio público do Prelinger Archives.
 
-Esperamos confirmar que o grão é ruído colorido, com espectro que muda conforme o raio. Esperamos que a DnCNN treinada em ruído branco perca para o melhor filtro clássico em ao menos 3 das 5 faixas de raio e que, depois do ajuste, vença todos os clássicos nas 5 faixas. Esperamos ainda que a ordem dos métodos observada no dataset se repita nos quadros reais.
+Na avaliação do checkpoint 2, o espectro do grão satisfez os critérios de ruído colorido e mudança com o raio, e a DnCNN pré-treinada perdeu para o melhor clássico em quatro das cinco faixas. Após o ajuste, a rede superou os clássicos nas cinco faixas, atingindo PSNR médio de 25,200 dB nos 2.000 pares de teste, contra 23,434 dB do Wiener. A verificação do ranking em quadros reais permanece pendente.
 
 Com isso, o trabalho busca indicar quando um filtro clássico desenhado a partir do espectro do grão basta e quando uma rede neural compensa o custo de treinar.
 
@@ -177,39 +177,93 @@ O cronograma e as tarefas de cada semana estão em [`docs/plano.md`](docs/plano.
 
 ## Resultados
 
-**[A preencher após os experimentos]**
+Os resultados do checkpoint 2 abrangem fotografias do dataset sintético: 1.700 pares no treino, 300 no ajuste e 2.000 no teste, separados por imagem limpa. A avaliação completa dos sete casos (entrada e seis métodos) gerou 14.000 registros, sem pares ausentes ou duplicados. Os números abaixo vêm de `resultados/resultados.csv`, `resumo.csv`, `h1_planura.csv`, `h2_comparacoes.csv` e dos registros de execução 01–05. A validação em filmes reais permanece pendente.
+
+A calibração dos clássicos passou por três rodadas no mesmo conjunto de ajuste. Na última, a mediana incluiu kernels 13 e 15, com ótimos em 11 e 13 nas faixas 3 e 4. Restaram limites apenas na faixa 0: média/mediana com kernel 3, passa-baixa com 0,80 ciclos/pixel e Wiener com bloco 32/escala 0,125. Todos ficaram abaixo da entrada nessa faixa no ajuste. A busca foi encerrada com justificativa registrada antes da avaliação no teste; os parâmetros são os melhores nas grades investigadas, sem alegação de ótimo global. A entrada sem filtragem foi mantida como referência separada. As grades efetivamente executadas estão em `resultados/03_execucao.json`.
+
+A DnCNN foi ajustada durante 2.000 passos de 64 recortes. O melhor ponto foi o passo 1.700, com PSNR de ajuste de 25,33 dB, contra 20,32 dB da pré-treinada. O treinamento levou 1.261,46 s e a validação 319,66 s, via DirectML. A escolha do ponto não usou o teste.
 
 ### Gráficos
 
-- Mapas do espectro de potência do grão por faixa de raio.
-- Perfis radiais das 5 faixas e do controle de ruído branco.
-- PSNR por faixa de raio, com uma linha por método.
-- Curva de treino do ajuste fino da DnCNN.
+![Perfis radiais do grão e do controle branco no ajuste](resultados/figuras/h1_perfis.png)
+
+Os mapas de PSD por faixa estão em `resultados/figuras/h1_psd_0.png` a `h1_psd_4.png`. A planura diminui com a faixa de raio, enquanto o controle branco permanece próximo de 1.
+
+![PSNR médio por método e faixa no teste](resultados/figuras/h2_psnr.png)
+
+![PSNR de ajuste durante o treinamento da DnCNN](resultados/figuras/dncnn_curva.png)
 
 ### Tabelas
 
-- Planura espectral por faixa, comparada ao controle.
-- PSNR, SSIM e tempo por método e faixa.
-- Ranking dos métodos no dataset e nos quadros reais, com a correlação de Spearman.
+Análise espectral no conjunto de ajuste:
+
+| Faixa | Pares | Planura do grão | Planura do controle | Meia potência (ciclos/pixel) |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | 65 | 0,7190 | 0,9999 | 0,3594 |
+| 1 | 49 | 0,3888 | 0,9999 | 0,1719 |
+| 2 | 56 | 0,2990 | 0,9999 | 0,1719 |
+| 3 | 60 | 0,2241 | 0,9999 | 0,1719 |
+| 4 | 70 | 0,1743 | 0,9999 | 0,1563 |
+
+A planura foi menor que a do controle nas cinco faixas e a frequência de meia potência caiu 56,52% entre as faixas 0 e 4, satisfazendo os critérios de H1 no ajuste.
+
+PSNR médio no teste (dB):
+
+| Faixa | Granulada | Média | Mediana | Passa-baixa | Wiener | DnCNN pré | DnCNN ajustada |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 26,948 | 25,936 | 26,428 | 26,903 | 26,906 | 26,946 | 28,877 |
+| 1 | 22,558 | 23,581 | 23,840 | 23,740 | 23,964 | 22,570 | 25,977 |
+| 2 | 19,597 | 22,185 | 22,265 | 22,356 | 22,544 | 19,615 | 24,353 |
+| 3 | 17,402 | 21,718 | 21,577 | 21,777 | 22,125 | 17,419 | 23,657 |
+| 4 | 15,697 | 20,950 | 20,582 | 21,138 | 21,339 | 15,711 | 22,840 |
+
+Resumo global sobre os 2.000 pares de teste. O desvio padrão descreve a dispersão entre pares; não é intervalo de confiança. As médias globais ponderam as faixas por seus números de pares (431, 400, 357, 394 e 418).
+
+| Caso | PSNR médio ± desvio (dB) | SSIM médio | Tempo médio (ms/imagem) |
+| --- | ---: | ---: | ---: |
+| Granulada | 20,526 ± 4,313 | 0,4186 | 0,06 |
+| Média | 22,923 ± 2,807 | 0,5390 | 1,14 |
+| Mediana | 22,990 ± 2,965 | 0,5363 | 120,60 |
+| Passa-baixa | 23,244 ± 2,934 | 0,5629 | 22,56 |
+| Wiener | 23,434 ± 2,897 | 0,5667 | 54,85 |
+| DnCNN pré-treinada | 20,537 ± 4,308 | 0,4192 | 20,22 |
+| DnCNN ajustada | 25,200 ± 3,080 | 0,6662 | 18,37 |
+
+Os clássicos foram executados em CPU e as redes via DirectML na Radeon RX 7600. Os tempos são observações dessa execução e incluem transferência de entrada/saída das redes; não incluem leitura dos arquivos nem o cálculo das métricas. A referência granulada não executa filtragem, portanto seu tempo não mede um algoritmo de restauração. Médias e desvios de PSNR, SSIM e tempo por faixa estão em `resultados/resumo.csv`.
+
+Wiener foi o melhor clássico por PSNR nas cinco faixas. A pré-treinada ficou abaixo dele em quatro, cumprindo a primeira condição de H2. Na faixa 0, ficou 0,040 dB acima, com Wilcoxon pareado p = 3,62 × 10⁻¹³, mas permaneceu praticamente igual à entrada. A ajustada superou todos os clássicos nas cinco faixas; seus ganhos sobre Wiener foram 1,971; 2,012; 1,809; 1,532 e 1,501 dB. Todos excedem 0,5 dB. Assim, H2 satisfaz os critérios definidos para esse teste sintético. No agregado, a ajustada ganhou 4,674 dB sobre a entrada e 1,766 dB sobre Wiener.
+
+O ranking nos filmes reais e a correlação de Spearman ainda não foram calculados; H3 permanece pendente.
 
 ### Multimídia
 
-- Recortes com zoom de todos os métodos, em uma faixa baixa e uma alta.
-- Mapas de erro.
-- Quadros reais antes e depois da filtragem.
+Os painéis mostram recortes fixos de 128×128 pixels do primeiro par de teste em cada faixa extrema, com as saídas acima e mapas de erro absoluto abaixo, em escala comum de 0 a 50. Os exemplos não foram escolhidos pelo maior ganho e não substituem as métricas do conjunto completo.
+
+![Recorte e mapas de erro na faixa 0](resultados/figuras/qualitativo_0.png)
+
+![Recorte e mapas de erro na faixa 4](resultados/figuras/qualitativo_4.png)
+
+Na faixa 4, a pré-treinada mantém grande parte do grão e os métodos que o removem também suavizam texturas. Mesmo a ajustada, com maior PSNR médio, não recupera todos os detalhes da imagem limpa. A comparação em quadros reais será acrescentada após a etapa de H3.
 
 ## Discussão
 
-**[A preencher após os resultados]** A análise se apoiará na literatura da Introdução, com estes pontos:
+Os espectros medidos são compatíveis com a motivação baseada no modelo de grão de Newson, Delon e Galerne (2017): o controle branco não reproduz a distribuição de energia observada no resíduo. H1 foi satisfeita pela regra definida, embora a meia potência não caia estritamente a cada faixa: as faixas 1–3 têm o mesmo valor na resolução espectral usada.
 
-- A coerência dos espectros medidos com o modelo físico do grão (NEWSON; DELON; GALERNE, 2017).
-- O desempenho do filtro de Wiener, ótimo para ruído aditivo estacionário (GONZALEZ; WOODS, 2018), diante de um grão que depende da intensidade da imagem.
-- A generalização da DnCNN de ruído branco para grão (ZHANG et al., 2017) e a comparação com trabalhos específicos de remoção de grão (AMEUR et al., 2023).
-- Os limites do uso de grão sintético (LESNÉ et al., 2025) e da validação em filmes reais sem gabarito (WAN et al., 2022).
+O Wiener superou os demais clássicos nas cinco faixas, indicando utilidade da PSD medida no ajuste. Na faixa 0, entretanto, todos os clássicos ficaram abaixo da entrada no teste. A suavização pode custar mais detalhe do que o ganho obtido com a redução do grão. Esse resultado sustenta apresentar a entrada como referência, inclusive quando não filtrar é melhor que os filtros investigados. O Wiener usa a faixa correta conhecida e estatísticas de ajuste; sua aplicação cega em filmes reais continua sendo uma limitação.
+
+A DnCNN pré-treinada ficou praticamente igual à entrada em PSNR e SSIM globais. Após ajuste ao dataset, houve melhoria nas cinco faixas e no SSIM agregado, compatível com o descompasso entre o ruído branco de treinamento e o grão estudado. Essa comparação com a mesma arquitetura apoia a utilidade do ajuste, mas não estabelece superioridade sobre outros modelos da literatura nem permite atribuir toda a diferença exclusivamente à correlação espectral do ruído.
+
+O custo de ajuste foi de cerca de 21 minutos de treinamento e 5,3 minutos de validação. A inferência da ajustada levou em média 18,37 ms nesta execução. Não se deve concluir que redes são intrinsecamente mais rápidas que os clássicos: os dispositivos e backends diferem, há operações DirectML com execução em CPU e não foi realizado benchmark controlado com repetição e aquecimento.
+
+As 20 versões granuladas de uma mesma imagem compartilham conteúdo. A divisão por imagem evita vazamento, mas não torna os 2.000 pares estatisticamente independentes. O Wilcoxon foi aplicado por par, conforme o protocolo; seus valores de p devem ser interpretados com essa dependência e as múltiplas comparações em mente. A diferença de 0,040 dB na faixa 0 é estatisticamente detectada por esse cálculo, mas pequena em termos práticos. Para a ajustada, todas as vantagens sobre o melhor clássico excederam 0,5 dB.
+
+Os resultados abrangem fotografias com grão renderizado do dataset de Lesné et al. (2025). Ainda não permitem afirmar que o ranking se mantém em filmes reais, com compressão e outras degradações. Essa questão exige a etapa de H3 e a discussão das limitações dos filmes selecionados.
 
 ## Conclusão
 
-**[A preencher após os resultados]** Esta seção dirá em que medida cada objetivo foi alcançado e dará o veredito de cada hipótese.
+Até o checkpoint 2, H1 e H2 satisfizeram os critérios previamente definidos no dataset estudado. O grão apresentou espectro não plano e mudança entre as faixas extremas; a rede pré-treinada perdeu para o melhor clássico em quatro faixas, enquanto a ajustada superou os clássicos nas cinco. Wiener foi o melhor clássico dentro das grades e condições investigadas. A DnCNN ajustada alcançou 25,200 dB e SSIM 0,6662 no teste, contra 23,434 dB e 0,5667 do Wiener.
+
+A conclusão é restrita a esse protocolo e ao grão sintético nas fotografias usadas. A validação em filmes reais e o veredito de H3 permanecem pendentes; o relatório será complementado após essa etapa.
 
 ## Referências
 
