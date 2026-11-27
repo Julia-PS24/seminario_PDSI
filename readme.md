@@ -12,7 +12,7 @@
 ## Apresentações
 
 1. [Checkpoint 1 (13/11/2026): Introdução e Metodologia](https://docs.google.com/presentation/d/1o8EEpkREUcDGYooZVqyNC6JLwPFGbFePJ8e0hOuDSao/edit?usp=sharing)
-2. [link da apresentação do checkpoint 2]
+2. [checkpoint 2 (27/11/2026)](https://www.canva.com/design/DAHb43fGm2I/rS0DiIAM8ZbpI6KzCcH7Bg/edit)
 3. [link da apresentação do checkpoint 3]
 
 ## Resumo
