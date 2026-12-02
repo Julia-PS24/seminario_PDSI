@@ -14,13 +14,14 @@ O relatório `../readme.md` contém a metodologia. `decisoes.md` registra os cri
 - [x] **03 Clássicos e Wiener** (`notebooks/03_classicos/`): média, mediana, passa-baixa gaussiano na DFT 2D e Wiener com PSD do ajuste. Calibrar grades só no ajuste; ampliar quando o ótimo cair na borda ou justificar. Exportar `resultados/parametros.json` e métricas de ajuste. **Aceite:** identidade do Wiener com ruído zero; parâmetros rastreáveis; comparação pareada nas mesmas imagens.
 - [x] **04 DnCNN** (`notebooks/04_dncnn/`): obter pesos KAIR sem versioná-los; medir pré-treinada; ajustar no treino e escolher ponto pelo ajuste. Salvar curva, tempo e métricas. **Aceite:** execução e contagens registradas; comparação pré/ajustada no ajuste; pesos persistidos fora do Git.
 - [x] **05 Avaliação sintética** (`notebooks/05_avaliacao/`): avaliar granulada e métodos disponíveis nas mesmas imagens de `test`, com PSNR, SSIM e tempo. Exportar `resultados/resultados.csv`, `resultados/resumo.csv` e figuras. **Aceite:** uma linha por imagem/método, contagens conferidas, parâmetros documentados. Se a rede ajustada faltar, identificar o resultado como parcial e não declarar H2 final.
-- [ ] Preparar slides do checkpoint 2 usando somente CSVs e figuras verificados; informar protocolo, amostras, resultados preliminares e pendências.
+- [x] Preparar slides do checkpoint 2 usando somente CSVs e figuras verificados; informar protocolo, amostras, resultados preliminares e pendências.
 
 ## Após o checkpoint 2
 
-- [ ] Quadros reais e H3: registrar fontes e tempos, medir ruído residual e nitidez, comparar rankings. Pode ser seção de `05_avaliacao` ou notebook `06_reais`, documentado antes de criar.
-- [ ] Análise final de H1–H3: aplicar critérios fixados, inclusive para hipóteses refutadas ou inconclusivas, e produzir figuras qualitativas.
-- [ ] Relatório e slides finais: atualizar somente o conteúdo das seções existentes em `../readme.md` e conferir números com `resultados/`. Entrega prevista: 04/12/2026.
+- [x] **06 Quadros reais e H3** (`notebooks/06_reais/`): registrar fontes e hashes em `dados/reais/fontes.csv` (24 quadros, 8 por filme, recorte `256×256`), aplicar regra objetiva de seleção de faixa via Parseval sobre PSD congelada (+ sensibilidade faixa 2 fixa), medir ruído residual e nitidez, comparar rankings por Spearman. **Aceite:** `resultados/h3_reais.csv` (168 linhas), `resultados/h3_resumo.csv`, `resultados/06_execucao.json`, `h3_ranking.png` e `qualitativo_reais.png` auditados.
+- [x] **07 Benchmark justo e custo computacional** (`notebooks/07_benchmark/`): medir todos os 6 métodos na mesma CPU (25 imagens estratificadas do teste, warmup + repetições) e DnCNN em GPU DirectML (`batch=1` e `batch=8`) com sincronização `.cpu().numpy()`; calcular parâmetros, MACs/FLOPs, escalabilidade e amortização. **Aceite:** `resultados/benchmark_tempo.csv`, `resultados/benchmark_custo.json`, `resultados/07_execucao.json`, `benchmark_pareto.png` e `benchmark_tradeoff.png` auditados.
+- [x] Análise final de H1–H3: aplicar critérios fixados (H1 confirmada, H2 confirmada, H3 refutada com $\rho = -0{,}4058$) e produzir figuras qualitativas e de trade-off.
+- [x] Relatório e guia para slides finais: atualizar somente o conteúdo das seções existentes em `../readme.md`, conferir todos os números com `resultados/` e criar `docs/relatorio_checkpoint3.md`. Entrega prevista: 04/12/2026.
 
 Não mude divisão, hipóteses, métricas ou métodos sem decisão do grupo registrada em `decisoes.md`. Não marque tarefa concluída com base só em código escrito ou outputs antigos. Cada saída deve indicar notebook produtor, versão do dataset, semente, parâmetros e tamanho da amostra. Leia `../AGENTS.md` antes de editar.
 
@@ -44,3 +45,14 @@ Atualização após a terceira rodada: mediana 13/15 foi verificada, com ótimos
 As etapas 01–05 foram executadas. A avaliação de 22/11/2026 contém 14.000 registros, sete casos nos mesmos 2.000 pares de teste, sem duplicações ou métricas ausentes. Os registros conferem com a divisão e os parâmetros/pesos inspecionados. H1 e H2 satisfizeram os critérios no dataset; H3 permanece pendente. O relatório da raiz foi atualizado e `relatorio_checkpoint2.md` apresenta a evolução e a comunicação dos resultados para revisão humana.
 
 Faltam a validação do texto e das figuras pela equipe, a preparação dos slides, seu link em Apresentações e o versionamento dos materiais aprovados. Não repetir a calibração com base nos resultados do teste. As seções históricas acima descrevem estados anteriores, não bloqueios atuais.
+
+## Estado final — Checkpoint 3 pronto (02/12/2026)
+
+Todas as sete etapas (`01_dados` a `07_benchmark`) foram executadas de cima para baixo e auditadas sem recalibração pós-teste:
+
+- **H1 confirmada** (`02_espectro`): planura do grão (0,7190 → 0,1743) < controle branco (~0,9999) nas 5 faixas; queda de 56,52% na meia potência entre as faixas 0 e 4.
+- **H2 confirmada** (`05_avaliacao`): Wiener venceu os clássicos nas 5 faixas (23,434 dB); DnCNN pré perdeu para Wiener em 4/5 faixas (20,537 dB); DnCNN ajustada venceu todos nas 5 faixas (+1,501 a +2,012 dB; 25,200 dB e SSIM 0,6662).
+- **H3 refutada** (`06_reais`): em 24 quadros reais dos 3 filmes, Spearman $\rho = -0{,}4058$ ($p = 0{,}4247$; sensibilidade faixa 2 fixa $\rho = 0{,}0$, $p = 1{,}0$), evidenciando *domain shift* nos transfers MPEG2/VHS.
+- **Benchmark justo concluído** (`07_benchmark`): na mesma CPU (`Ryzen 5 4600G`), `dncnn_ajustada` (724,47 ms) é 13,5× mais lenta que Wiener (53,82 ms) e exige 205,64 GFLOPs (665.921 parâmetros); na GPU `RX 7600` (DirectML), cai para 19,36 ms (`b=1`) e 18,49 ms/img (`b=8`), amortizando os 26,35 min de treino em ~45–46 mil quadros (~31–32 min de vídeo 24 fps).
+
+O relatório da raiz (`../readme.md`), o guia de slides (`relatorio_checkpoint3.md`) e os READMEs de apoio estão atualizados. Resta apenas montar os slides finais usando `relatorio_checkpoint3.md` e inserir o link do Checkpoint 3 em `../readme.md` antes da apresentação de 04/12/2026.

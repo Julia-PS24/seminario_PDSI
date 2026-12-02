@@ -1,0 +1,57 @@
+{
+  "notebook": "notebooks\\07_benchmark\\07_benchmark.ipynb",
+  "notebook_sha256": "f8c02eb8c23c11c30150e6b49478a57892122b008c9cbff2b9a145a5718b3b8c",
+  "etapa": "07",
+  "dataset": "gwilhermlsn/neuralfilmgrainrendering/versions/2",
+  "semente": 42,
+  "data_utc": "2026-12-01T22:05:39.118608+00:00",
+  "python": "3.11.11 (main, Dec  6 2024, 18:05:41) [MSC v.1942 64 bit (AMD64)]",
+  "plataforma": "Windows-10-10.0.26200-SP0",
+  "versoes": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.1.1",
+    "scikit-image": "0.26.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.4.1"
+  },
+  "hardware": {
+    "cpu_modelo": "AMD Ryzen 5 4600G with Radeon Graphics",
+    "cpu_nucleos_logicos": 12,
+    "torch_num_threads": 6,
+    "torch_num_interop_threads": 6,
+    "ram_total_gb": 15.87,
+    "gpu_disponivel": true,
+    "gpu_backend": "directml",
+    "gpu_modelo": "AMD Radeon RX 7600",
+    "gpu_dispositivo": "privateuseone:0",
+    "plataforma": "Windows-10-10.0.26200-SP0",
+    "torch_versao": "2.4.1+cpu"
+  },
+  "protocolo": {
+    "semente": 42,
+    "n_imagens_teste": 25,
+    "n_por_faixa": 5,
+    "warmup": 3,
+    "repeticoes_classicos_cpu": 5,
+    "repeticoes_rede_cpu": 3,
+    "repeticoes_rede_gpu_b1": 5,
+    "batch_gpu": 8,
+    "repeticoes_rede_gpu_batch": 10
+  },
+  "entradas_sha256": {
+    "dados\\divisao.csv": "32ff47e4bbefde0fa880b1d02e5ca88be2d1b46f0b33de0f8512a32dcd48e544",
+    "resultados\\parametros.json": "7a29839057b1610bc43a54fb9dbc20f0d93712ad25c89a505643e321c5388f6b",
+    "resultados\\espectros.json": "6c67561657d2046150f094b61ded7b4e9df29a3a5a00ef600d954b98e5c509cd",
+    "resultados\\resumo.csv": "1de80955de6c52807e9dc83efa3cd1ece1ce014344c53f03f2f66fbd965911cf",
+    "resultados\\04_execucao.json": "2320ced818029436d6cf290bc789e9d56ff87b2df682db1d3b03ee6f4bafe4f0",
+    "pesos\\dncnn_gray_blind.pth": "cc2ac7fa2f248a7f7a3da414a848326634511ec8b5adb7799e857ed788067bfe",
+    "pesos\\dncnn_grao.pth": "60674ea846db6c05d960a2bacbfe3b786e770c05b3f602e72384e4788757e549"
+  },
+  "saidas_sha256": {
+    "resultados\\benchmark_tempo.csv": "523f16cc454bb4b3b09e4577b46401af0decc38b81d215384a0e6a41f719f223",
+    "resultados\\benchmark_custo.json": "16809969675c3a3d2fee3568b3268c5f8aa0860732abb1c4f6f8bcd030368a3a",
+    "resultados\\figuras\\benchmark_pareto.png": "fdd7e21814a1be7b08060840e37dc3d60ffd20990cfb7a66eb6f601b44651251",
+    "resultados\\figuras\\benchmark_tradeoff.png": "43b6d9707ddc66b2ce286497282db00eea1c4a7fdbb5496c0cdc659150ebb6a1"
+  }
+}
