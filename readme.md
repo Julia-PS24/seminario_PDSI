@@ -19,11 +19,11 @@
 
 A granulação de filme é a textura aleatória deixada pelos cristais de prata da película e está presente nos filmes analógicos digitalizados. Removê-la é útil, por exemplo, antes da compressão de vídeo, já que o grão é caro de codificar e pode ser ressintetizado no decodificador. Diferente do ruído branco usado na maioria dos estudos de remoção de ruído, o grão é espacialmente correlacionado e depende da intensidade da imagem.
 
-Medimos o espectro de potência do grão com a DFT 2D, por faixa de raio, no Neural Film Grain Rendering Dataset, que traz pares limpo/granulado em tons de cinza. Comparamos filtros clássicos (média, mediana, passa-baixa gaussiano e um filtro de Wiener desenhado com o espectro medido) com a rede DnCNN, antes e depois de ajustá-la ao grão. A avaliação usa PSNR, SSIM e tempo no dataset, e métricas sem referência em quadros reais de filmes em domínio público do Prelinger Archives.
+Medimos o espectro de potência do grão com a DFT 2D, por faixa de raio, no Neural Film Grain Rendering Dataset, que traz pares limpo/granulado em tons de cinza. Comparamos filtros clássicos (média, mediana, passa-baixa gaussiano e um filtro de Wiener desenhado com o espectro medido) com a rede DnCNN, antes e depois de ajustá-la ao grão. A avaliação usa PSNR, SSIM e tempo no dataset, e métricas sem referência em quadros reais de três filmes em domínio público do Internet Archive.
 
-Na avaliação sintética (2.000 pares de teste), o espectro do grão satisfez H1 (planura abaixo do controle branco nas cinco faixas e queda de 56,52% na frequência de meia potência entre as faixas extremas), e H2 foi confirmada: a DnCNN pré-treinada perdeu para o melhor clássico (Wiener) em quatro das cinco faixas, enquanto a DnCNN ajustada superou todos os clássicos nas cinco, atingindo PSNR médio de 25,200 dB (SSIM 0,6662) contra 23,434 dB (SSIM 0,5667) do Wiener. Na validação em 24 quadros reais dos três filmes antigos, H3 foi refutada ($\rho = -0{,}4058$, $p = 0{,}4247$; e $\rho = 0{,}0$, $p = 1{,}0$ na sensibilidade com faixa 2 fixa), evidenciando *domain shift* entre o grão sintético e transfers digitalizados em MPEG2/VHS. Por fim, o benchmark controlado (mesma CPU vs. GPU Radeon RX 7600) mostrou que a DnCNN ajustada (665.921 parâmetros, 205,64 GFLOPs/imagem) é 13,5× mais lenta que o Wiener em CPU (724,47 ms vs. 53,82 ms), mas 2,8× mais rápida em GPU (19,36 ms em lote 1; 18,49 ms/imagem em lote 8), amortizando os 26,35 min de treino em cerca de 45–46 mil quadros (~31–32 min de vídeo a 24 fps).
+Na avaliação sintética (2.000 pares de teste), o espectro do grão satisfez H1 (planura abaixo do controle branco nas cinco faixas e queda de 56,52% na frequência de meia potência entre as faixas extremas), e H2 foi confirmada: a DnCNN pré-treinada perdeu para o melhor clássico (Wiener) em quatro das cinco faixas, enquanto a DnCNN ajustada superou todos os clássicos nas cinco, atingindo PSNR médio de 25,200 dB (SSIM 0,6662) contra 23,434 dB (SSIM 0,5667) do Wiener. Na validação em 24 quadros reais dos três filmes antigos, H3 foi refutada ($\rho = -0{,}4058$, $p = 0{,}4247$) e continuou refutada com qualquer faixa de raio fixada nos clássicos ($\rho$ entre $-0{,}41$ e $0{,}00$), o que indica descompasso de domínio (*domain shift*) entre o grão sintético e os transfers digitalizados em MPEG2/VHS, cujo grão fino medido é cerca de 2,4 vezes mais fraco que o da faixa mais fina do dataset. Por fim, o benchmark controlado mostrou que a DnCNN ajustada (665.921 parâmetros, 205,64 GFLOPs/imagem) é 13,5× mais lenta que o Wiener na mesma CPU (724,47 ms vs. 53,82 ms); na GPU Radeon RX 7600 ela leva 19,36 ms por imagem (lote 1), 2,8× menos que o Wiener em CPU, o que amortizaria os 26,35 min de treino em cerca de 45–46 mil quadros (~31–32 min de vídeo a 24 fps), ressalvando que os clássicos não foram medidos em GPU.
 
-Com isso, o trabalho indica de forma quantitativa quando filtros clássicos bastam (ambientes somente CPU, ausência de pares de treino ou forte *domain shift*) e quando a rede ajustada compensa o custo de treinar (GPU disponível, volume de dezenas de minutos de vídeo e domínio compatível com o treino).
+Com isso, o trabalho indica que, no grão sintético, a rede ajustada compensa o custo de treinar quando há GPU e volume de vídeo, que em CPU os filtros clássicos são muito mais baratos, e que nenhum ranking obtido no dataset se manteve nos filmes reais testados.
 
 ## Introdução
 
@@ -139,17 +139,26 @@ A média do resíduo fica próxima de zero (de +0,04 a +0,18). O desvio cresce c
 - **DnCNN pré-treinada (cega):** pesos `dncnn_gray_blind.pth` do repositório [KAIR](https://github.com/cszn/KAIR), treinados em ruído gaussiano branco com σ entre 0 e 55. A arquitetura tem 20 convoluções 3×3, 64 canais, ReLU e aprendizado residual (ZHANG et al., 2017).
 - **DnCNN ajustada:** parte dos mesmos pesos e é treinada no conjunto de treino com recortes aleatórios 64×64 de todas as faixas misturadas, perda MSE, Adam com taxa 1e-4 e lote 64. O orçamento é de até 1 hora de GPU, e o melhor ponto é escolhido pelo PSNR no conjunto de ajuste.
 
-**Tecnologias e infraestrutura.** Python 3.10+, NumPy, SciPy, scikit-image, pandas, matplotlib, PyYAML e PyTorch. `ffmpeg` para extrair quadros. Filtros e avaliação rodam em CPU local, e o ajuste fino roda em GPU do Google Colab.
+**Tecnologias e infraestrutura.** Python 3.10+, NumPy, SciPy, scikit-image (com PyWavelets), pandas, matplotlib, Pillow, PyTorch, KaggleHub e `ffmpeg` (via imageio-ffmpeg) para extrair quadros. O pipeline é uma sequência de notebooks em `notebooks/`, executáveis no Jupyter local ou no Google Colab. Nesta execução, os clássicos rodaram em CPU e as redes, incluindo o ajuste fino, na GPU AMD Radeon RX 7600 via DirectML (`torch-directml`, opcional; no Colab, CUDA).
 
 Para reproduzir, a partir da raiz do repositório:
 
 ```bash
 pip install -r requirements.txt
-mkdir -p pesos
-curl -L -o pesos/dncnn_gray_blind.pth https://github.com/cszn/KAIR/releases/download/v1.0/dncnn_gray_blind.pth
-python src/filtros.py      # autoteste dos filtros
-python src/dncnn.py        # autoteste da DnCNN
+pip install torch-directml   # opcional: GPU AMD/Intel no Windows
 ```
+
+Depois, execute os notebooks em ordem, cada um de cima para baixo (detalhes em [`notebooks/README.md`](notebooks/README.md)). Cada etapa lê os artefatos da anterior em `resultados/` e grava um registro `NN_execucao.json` com hashes SHA-256:
+
+1. `01_dados/01_dados_e_divisao.ipynb`: obtém o dataset via KaggleHub e gera `dados/divisao.csv`.
+2. `02_espectro/02_analise_espectral.ipynb`: espectros do grão e H1.
+3. `03_classicos/03_filtros_e_wiener.ipynb`: ajuste dos clássicos e `resultados/parametros.json`.
+4. `04_dncnn/04_dncnn.ipynb`: baixa os pesos do KAIR e ajusta a DnCNN em GPU; os pesos ficam em `pesos/`, fora do Git.
+5. `05_avaliacao/05_avaliacao_e_figuras.ipynb`: avaliação no teste e H2.
+6. `06_reais/06_reais.ipynb` e `06_reais/06b_sensibilidade.ipynb`: quadros reais e H3.
+7. `07_benchmark/07_benchmark.ipynb`: tempo e custo computacional.
+
+Os scripts `.py` da primeira versão ficam em `arquivo/` apenas para consulta.
 
 ### Métricas
 
@@ -197,6 +206,8 @@ Os mapas de PSD por faixa estão em `resultados/figuras/h1_psd_0.png` a `h1_psd_
 
 ![Trade-off ruído residual vs. nitidez e comparação de rankings em quadros reais (H3)](resultados/figuras/h3_ranking.png)
 
+![Diagnóstico da régua de seleção de faixa no ajuste e Spearman de H3 com cada faixa fixa](resultados/figuras/h3_regua_sensibilidade.png)
+
 ![Fronteira de Pareto: PSNR no teste versus tempo de inferência em CPU e GPU](resultados/figuras/benchmark_pareto.png)
 
 ![Ganho de PSNR por faixa e escalabilidade de tempo por resolução](resultados/figuras/benchmark_tradeoff.png)
@@ -241,7 +252,7 @@ Os clássicos foram executados em CPU e as redes via DirectML na Radeon RX 7600.
 
 Wiener foi o melhor clássico por PSNR nas cinco faixas. A pré-treinada ficou abaixo dele em quatro, cumprindo a primeira condição de H2. Na faixa 0, ficou 0,040 dB acima, com Wilcoxon pareado p = 3,62 × 10⁻¹³, mas permaneceu praticamente igual à entrada. A ajustada superou todos os clássicos nas cinco faixas; seus ganhos sobre Wiener foram 1,971; 2,012; 1,809; 1,532 e 1,501 dB. Todos excedem 0,5 dB. Assim, **H2 é confirmada** para o teste sintético. No agregado, a ajustada ganhou 4,674 dB sobre a entrada e 1,766 dB sobre Wiener.
 
-**Validação em quadros reais (H3 — 24 quadros, 8 por filme, recorte 256×256).** Pelo protocolo objetivo via Parseval sobre as PSDs congeladas, todos os 24 quadros selecionaram a faixa 0, pois o ruído estimado nas regiões planas da entrada (`0,719 ± 0,537`) ficou muito abaixo do $\sigma_{\text{ref}}$ da faixa 0 sintética (`13,089`). A tabela abaixo consolida `resultados/h3_resumo.csv`:
+**Validação em quadros reais (H3 — 24 quadros, 8 por filme, recorte 256×256).** Pelo protocolo objetivo via Parseval sobre as PSDs congeladas, todos os 24 quadros selecionaram a faixa 0, pois o ruído estimado nas regiões planas da entrada (`0,719 ± 0,537`) ficou muito abaixo do $\sigma_{\text{ref}}$ da faixa 0 sintética (`13,089`). Essas duas grandezas, porém, não medem a mesma coisa (ver a análise complementar abaixo). A tabela abaixo consolida `resultados/h3_resumo.csv`:
 
 | Caso | Ruído residual (↓) | Nitidez / Laplaciano (↑) | Pos. ruído | Pos. nitidez | Pos. média | Rank real | Rank sintético |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -254,6 +265,23 @@ Wiener foi o melhor clássico por PSNR nas cinco faixas. A pré-treinada ficou a
 | Passa-baixa | 0,581 ± 0,429 | 468,9 ± 521,6 | 5 | 4 | 4,5 | 5,5 | 3,0 |
 
 A correlação de Spearman entre o ranking nos quadros reais e o ranking por PSNR no teste sintético foi **$\rho = -0{,}4058$ ($p = 0{,}4247$)**, abaixo do limiar pré-fixado de $0{,}8$ — portanto, **H3 é refutada**. A análise de sensibilidade com faixa 2 fixa para todos os quadros também refutou H3 ($\rho = 0{,}0000$, $p = 1{,}0000$), assim como a avaliação separada por filme: *Bronenosets Potyomkin* ($\rho = -0{,}1765$, $p = 0{,}7379$), *The Phantom of the Opera* ($\rho = -0{,}3479$, $p = 0{,}4993$) e *Trader Thorne* ($\rho = -0{,}0304$, $p = 0{,}9545$).
+
+**Análise complementar de H3 (feita após os resultados; `notebooks/06_reais/06b_sensibilidade.ipynb`).** Esta análise não altera o critério nem o protocolo principal. Os 24 quadros foram reextraídos com SHA-256 idêntico ao de `dados/reais/fontes.csv`, e o notebook reproduz `h3_reais.csv` na faixa 0 com diferença zero. As redes são cegas e não recebem a faixa, então suas métricas por quadro não mudam; só os clássicos foram recalculados. Fixando a mesma faixa para todos os quadros (`resultados/h3_sensibilidade.csv`):
+
+| Faixa fixa nos clássicos | 0 | 1 | 2 | 3 | 4 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| $\rho$ de Spearman | −0,4058 | −0,3947 | 0,0000 | −0,3381 | −0,3381 |
+| $p$ | 0,4247 | 0,4387 | 1,0000 | 0,5122 | 0,5122 |
+
+Nenhuma faixa atinge 0,8: H3 é refutada com qualquer escolha de faixa. A régua da regra de seleção foi verificada nos 300 pares do conjunto de ajuste, cuja faixa é conhecida, com o mesmo recorte central 256×256 dos quadros reais (`resultados/h3_regua.csv`, na escala 0–255):
+
+| Faixa | 0 | 1 | 2 | 3 | 4 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Desvio do grão verdadeiro (granulada − limpa) | 13,61 | 19,49 | 27,62 | 35,06 | 42,02 |
+| $\sigma_{\text{ref}}$ por Parseval (usado na regra) | 13,09 | 19,01 | 27,25 | 34,58 | 41,72 |
+| $\hat{\sigma}$ por `estimate_sigma` (mesma medida dos quadros reais) | 1,74 | 3,72 | 5,32 | 6,36 | 6,79 |
+
+O $\sigma_{\text{ref}}$ acompanha o desvio verdadeiro, mas o `estimate_sigma` capta só 13% a 19% dele. Por isso, a regra escolheu a faixa 0 em todos os 300 pares do ajuste, inclusive nos 70 da faixa 4 (acerto de 21,7%, igual à fração de pares da faixa 0). Comparando a mesma medida dos dois lados, o $\hat{\sigma}$ dos quadros reais (0,72 ± 0,54; máximo de 1,87) fica mais próximo da faixa 0 sintética (1,74) que da faixa 1 (3,72), de modo que os 24 quadros continuariam na faixa 0.
 
 **Benchmark justo de tempo e custo computacional (`resultados/benchmark_tempo.csv` e `benchmark_custo.json`).** Medições controladas em 25 imagens estratificadas do teste (`481×321`, 5 por faixa, aquecimento 3) na mesma CPU (`AMD Ryzen 5 4600G`, 12 threads lógicos) e na GPU `AMD Radeon RX 7600` (DirectML, com sincronização `.cpu().numpy()`):
 
@@ -281,7 +309,7 @@ Os painéis mostram recortes fixos de 128×128 pixels do primeiro par de teste e
 
 Na faixa 4, a pré-treinada mantém grande parte do grão e os métodos que o removem também suavizam texturas. Mesmo a ajustada, com maior PSNR médio, não recupera todos os detalhes da imagem limpa.
 
-Nos quadros reais (recortes 128×128 de um quadro de cada filme, nos sete casos), o painel abaixo ilustra o *domain shift* detectado em H3: a granulação nos transfers MPEG2/VHS é muito mais sutil que no dataset sintético, e a `dncnn_ajustada` acentua bordas e linhas de entrelaçamento (especialmente em *Trader Thorne*), enquanto a `dncnn_pre` atenua o ruído fino preservando a aparência original:
+Nos quadros reais (recortes 128×128 de um quadro de cada filme, nos sete casos), o painel abaixo ilustra o *domain shift* detectado em H3: a granulação nos transfers MPEG2/VHS é mais sutil que no dataset sintético, e a `dncnn_ajustada` acentua bordas e linhas de entrelaçamento (especialmente em *Trader Thorne*), enquanto a `dncnn_pre` atenua o ruído fino preservando a aparência original:
 
 ![Comparação qualitativa nos quadros reais dos três filmes](resultados/figuras/qualitativo_reais.png)
 
@@ -293,16 +321,19 @@ O Wiener superou os demais clássicos nas cinco faixas, indicando utilidade da P
 
 A DnCNN pré-treinada ficou praticamente igual à entrada em PSNR e SSIM globais. Após ajuste ao dataset, houve melhoria nas cinco faixas e no SSIM agregado, compatível com o descompasso entre o ruído branco de treinamento e o grão estudado. Essa comparação com a mesma arquitetura apoia a utilidade do ajuste, mas não estabelece superioridade sobre outros modelos da literatura nem permite atribuir toda a diferença exclusivamente à correlação espectral do ruído.
 
-O custo de ajuste foi de 26,35 min (21,0 min de treinamento e 5,3 min de validação) na Radeon RX 7600 via DirectML. O benchmark controlado da etapa 07 corrigiu a comparação assimétrica anterior (clássicos em CPU vs. redes em GPU): na **mesma CPU**, a `dncnn_ajustada` (724,47 ms) é **13,5× mais lenta que o Wiener** (53,82 ms) e **561,8× mais lenta que a média** (1,29 ms), coerente com sua carga de 205,64 GFLOPs por imagem (1.624× a do Wiener). Com GPU dedicada, porém, o paralelismo das convoluções produz speedup de 37,4× (`batch=1`: 19,36 ms) a 39,2× (`batch=8`: 18,49 ms/img), tornando a inferência da rede 2,8× mais rápida que o Wiener em CPU e amortizando o treino em ~45–46 mil quadros (~31–32 min de filme a 24 fps).
+O custo de ajuste foi de 26,35 min (21,0 min de treinamento e 5,3 min de validação) na Radeon RX 7600 via DirectML. O benchmark controlado da etapa 07 corrigiu a comparação assimétrica anterior (clássicos em CPU vs. redes em GPU): na **mesma CPU**, a `dncnn_ajustada` (724,47 ms) é **13,5× mais lenta que o Wiener** (53,82 ms) e **561,8× mais lenta que a média** (1,29 ms), coerente com sua carga de 205,64 GFLOPs por imagem (1.624× a do Wiener). Com GPU dedicada, porém, o paralelismo das convoluções produz speedup de 37,4× (`batch=1`: 19,36 ms) a 39,2× (`batch=8`: 18,49 ms/img), tornando a inferência da rede 2,8× mais rápida que o Wiener em CPU e amortizando o treino em ~45–46 mil quadros (~31–32 min de filme a 24 fps). Essa comparação mistura dispositivos: os clássicos não foram medidos em GPU, então a amortização compara a rede em GPU com o Wiener em CPU, e não os dois métodos no mesmo hardware.
 
 As 20 versões granuladas de uma mesma imagem compartilham conteúdo. A divisão por imagem evita vazamento, mas não torna os 2.000 pares estatisticamente independentes. O Wilcoxon foi aplicado por par, conforme o protocolo; seus valores de p devem ser interpretados com essa dependência e as múltiplas comparações em mente. A diferença de 0,040 dB na faixa 0 é estatisticamente detectada por esse cálculo, mas pequena em termos práticos. Para a ajustada, todas as vantagens sobre o melhor clássico excederam 0,5 dB.
 
-A refutação de **H3** ($\rho = -0{,}4058$, $p = 0{,}4247$) é um achado central do trabalho e decorre de **descompasso de domínio (*domain shift*)** entre o dataset sintético e os arquivos reais disponíveis em domínio público. Nos transfers digitalizados em MPEG2/VHS (e com entrelaçamento em *Trader Thorne*), a compressão prévia já eliminou grande parte da alta frequência: o ruído estimado nas regiões planas (`0,72`) ficou mais de uma ordem de grandeza abaixo da faixa 0 sintética (`13,09`–`41,72`). Em consequência, na faixa 0 selecionada via Parseval, `wiener` (`escala=0,125`) e `passa_baixa` (`d0=0,80`) praticamente não filtraram a entrada, caindo para 5,5º no ranking real; a `dncnn_ajustada`, treinada apenas com grão intenso do modelo físico, interpretou bordas e artefatos de entrelaçamento de forma agressiva, elevando a variância do laplaciano para 2.573,4 (4,6× a entrada); e a `dncnn_pre` (cega em ruído branco $\sigma \in [0, 55]$) removeu o ruído suave preservando a nitidez próxima à entrada (514,6 vs. 560,4), assumindo o 1º lugar no índice sem referência. Mesmo fixando a faixa 2 para todos os quadros (análise de sensibilidade), a correlação permaneceu nula ($\rho = 0{,}0$, $p = 1{,}0$), confirmando que a limitação não é apenas da regra de seleção de faixa, mas da distância entre o grão simulado puro e as degradações compostas de filmes antigos digitalizados.
+A refutação de **H3** ($\rho = -0{,}4058$, $p = 0{,}4247$) se manteve com qualquer faixa fixa nos clássicos ($\rho$ entre $-0{,}41$ e $0{,}00$), portanto não depende da regra de seleção de faixa. A explicação, porém, exige cuidado. A regra comparava o $\hat{\sigma}$ do `estimate_sigma`, que mede só a sub-banda de mais alta frequência e supõe ruído branco, com o $\sigma_{\text{ref}}$ de Parseval, que mede a banda inteira. Como o grão é colorido (H1), o `estimate_sigma` o subestima de 5 a 8 vezes, e a regra escolheria a faixa 0 mesmo para grão da faixa 4. Medido do mesmo jeito nos dois lados, o grão fino dos quadros reais (0,72) é cerca de 2,4 vezes mais fraco que o da faixa 0 sintética (1,74), e não mais de uma ordem de grandeza, como a comparação direta com 13,09 sugeria. A diferença continua compatível com o descompasso de domínio (*domain shift*): nos transfers MPEG2/VHS a compressão remove parte da alta frequência, e *Trader Thorne* tem entrelaçamento, degradações ausentes do dataset. A regra de seleção foi registrada em `docs/decisoes.md` em 01/12/2026, já com o resultado; ela não faz parte do critério de H3 fixado em 12/11/2026.
 
-**Quando compensa rede neural vs. quando métodos clássicos bastam?** Os resultados integrados de qualidade, generalização e custo permitem responder objetivamente à pergunta científica do projeto:
+Na faixa 0, `wiener` (`escala=0,125`) e `passa_baixa` (desvio da gaussiana de 0,80 ciclo/pixel, acima da frequência de Nyquist de 0,5) quase não filtram a entrada. Por isso ficaram em 5,5º no ranking real, e não por falharem em remover o grão. A `dncnn_pre` (cega em ruído branco $\sigma \in [0, 55]$) reduziu o ruído fino mantendo a nitidez próxima à da entrada (514,6 vs. 560,4) e ficou em 1º. A `dncnn_ajustada` elevou a variância do laplaciano para 2.573,4 (4,6× a entrada), mas o painel qualitativo mostra que isso vem de halos e listras criados nas bordas e nas linhas de entrelaçamento, e não de detalhe recuperado. A métrica de nitidez premia esses artefatos, o que é uma limitação das métricas sem referência usadas em H3.
+
+**Quando compensa rede neural vs. quando métodos clássicos bastam?** Os resultados de qualidade, generalização e custo permitem uma resposta parcial à pergunta científica do projeto:
 
 - **Rede neural ajustada compensa** quando há **GPU disponível**, volume suficiente para diluir o treino (~31–32 min de vídeo 24 fps já amortizam os 26,35 min de treino frente ao Wiener em CPU), exigência de máxima fidelidade (+1,50 a +2,01 dB e +0,10 em SSIM sobre o Wiener em todas as faixas, incluindo ganho real na faixa 0) e **pares de treino representativos do domínio alvo** (por exemplo, pré-processamento para codificação AV1 sobre digitalizações de alta qualidade sem compressão destrutiva prévia).
-- **Métodos clássicos bastam (ou são preferíveis)** em cenários **somente CPU ou embarcados** (onde a DnCNN leva 724 ms por quadro de `481×321` e >5 s em `1024×1024`, contra 1,3 ms da média, 21,7 ms do passa-baixa e 53,8 ms do Wiener), quando **não existem pares limpo/granulado** do domínio real para ajustar a rede (evitando tanto o custo de treino quanto o risco de *domain shift* visto em H3) ou quando o nível de grão é muito baixo (faixa 0 sem rede ajustada: **não filtrar** preserva melhor a imagem do que os filtros clássicos testados).
+- **Métodos clássicos são preferíveis** em cenários **somente CPU ou embarcados** (onde a DnCNN leva 724 ms por quadro de `481×321` e >5 s em `1024×1024`, contra 1,3 ms da média, 21,7 ms do passa-baixa e 53,8 ms do Wiener). Quando o grão é muito fino (faixa 0) e não há rede ajustada, **não filtrar** preserva melhor a imagem do que os filtros clássicos testados.
+- **Sem pares limpo/granulado do domínio alvo, os dados não indicam um método.** Nos filmes reais testados, nenhum ranking do dataset se manteve, e a métrica de nitidez premiou artefatos. Nesse cenário, a escolha precisa ser validada no próprio material.
 
 ## Conclusão
 
@@ -310,9 +341,9 @@ O estudo completou todas as sete etapas planejadas e produziu vereditos rastreá
 
 - **H1 confirmada:** no conjunto de ajuste (300 pares), o grão de filme apresentou planura espectral inferior à do controle branco nas cinco faixas (de 0,7190 a 0,1743 contra ~0,9999) e queda de 56,52% na frequência de meia potência entre as faixas 0 e 4 (superando o critério de 10%).
 - **H2 confirmada:** nos 2.000 pares de teste sintético, o filtro de Wiener com PSD medida venceu todos os demais clássicos nas cinco faixas (23,434 dB, SSIM 0,5667); a DnCNN pré-treinada em ruído branco perdeu para o Wiener em quatro faixas (20,537 dB global, praticamente igual à entrada de 20,526 dB); e a DnCNN ajustada ao grão superou todos os clássicos nas cinco faixas (+1,501 a +2,012 dB sobre Wiener; 25,200 dB e SSIM 0,6662 globais).
-- **H3 refutada:** nos 24 quadros reais de três filmes em domínio público, o ranking sem referência não reproduziu o ranking sintético ($\rho = -0{,}4058$, $p = 0{,}4247$; sensibilidade faixa 2 fixa $\rho = 0{,}0$, $p = 1{,}0$), revelando *domain shift* entre o grão físico simulado e arquivos históricos já submetidos a compressão MPEG2, transferência VHS e entrelaçamento.
+- **H3 refutada:** nos 24 quadros reais de três filmes em domínio público, o ranking sem referência não reproduziu o ranking sintético ($\rho = -0{,}4058$, $p = 0{,}4247$; com qualquer faixa fixa nos clássicos, $\rho$ entre $-0{,}41$ e $0{,}00$). Isso indica *domain shift* entre o grão físico simulado e arquivos históricos já submetidos a compressão MPEG2, transferência VHS e entrelaçamento, cujo grão fino medido é cerca de 2,4 vezes mais fraco que na faixa 0 sintética.
 
-Em conjunto com o benchmark controlado de custo computacional (205,64 GFLOPs e 665.921 parâmetros na DnCNN; 724,47 ms em CPU vs. 18,49–19,36 ms na RX 7600; amortização em ~45–46 mil quadros), conclui-se que **filtros clássicos baseados no espectro (em especial Wiener e passa-baixa) continuam sendo a escolha mais eficiente em CPU e em cenários sem dados de treino do domínio alvo**, enquanto **a rede neural ajustada domina a fronteira de Pareto em qualidade e velocidade quando há GPU e compatibilidade entre o grão de treino e o sinal real**. Os resultados são restritos ao protocolo e às degradações avaliadas; extensões naturais incluem treinar com degradações compostas (grão + compressão/entrelaçamento) e validar sobre digitalizações sem compressão destrutiva.
+Em conjunto com o benchmark controlado de custo computacional (205,64 GFLOPs e 665.921 parâmetros na DnCNN; 724,47 ms em CPU vs. 18,49–19,36 ms na RX 7600; amortização em ~45–46 mil quadros), conclui-se que, no grão sintético, **a rede ajustada oferece a melhor qualidade** e, em GPU, leva menos tempo por imagem que o Wiener em CPU, enquanto **na mesma CPU os filtros clássicos são de 6,2× (mediana) a 561,8× (média) mais rápidos que a rede**. Os clássicos não foram medidos em GPU, então a comparação entre dispositivos não define qual método é mais rápido no mesmo hardware. Nos filmes reais testados, nenhum ranking do dataset se manteve e a métrica de nitidez premiou artefatos; os resultados, portanto, não permitem recomendar um método para acervos digitalizados sem validação no próprio material. Os resultados são restritos ao protocolo e às degradações avaliadas; extensões naturais incluem treinar com degradações compostas (grão + compressão/entrelaçamento), validar sobre digitalizações sem compressão destrutiva e estimar o nível de grão com uma medida coerente com seu espectro colorido.
 
 ## Referências
 

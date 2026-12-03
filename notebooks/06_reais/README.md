@@ -39,3 +39,15 @@ As máscaras são definidas de forma determinística na imagem original (suaviza
 ## Como executar
 
 Execute `06_reais.ipynb` de cima para baixo no Jupyter local (`.venv-directml`) ou no Google Colab. Se `dados/reais/fontes.csv` e os PNGs em `dados/reais/frames/` já estiverem presentes com SHA-256 válido, o notebook reutiliza os arquivos locais; caso contrário, extrai automaticamente os quadros via `imageio-ffmpeg` a partir das URLs em `dados/reais/candidatos.csv`.
+
+## Análise complementar: `06b_sensibilidade.ipynb`
+
+Feita em 03/12/2026, após os resultados. Não altera o critério de H3, o protocolo principal nem as saídas de `06_reais.ipynb`.
+
+- **O que faz:** repete o ranking de H3 com cada faixa fixa (0 a 4) nos clássicos. Também mede, nos 300 pares do conjunto de ajuste, o desvio verdadeiro do grão, o $\sigma_{\text{ref}}$ de Parseval e o `estimate_sigma` usado nos quadros reais.
+- **Por que não precisa dos pesos:** as redes são cegas e não recebem a faixa, então suas métricas por quadro são lidas de `resultados/h3_reais.csv`.
+- **Quadros:** reutiliza `dados/reais/frames/` se o SHA-256 bater com `fontes.csv`; senão, reextrai só os 24 quadros listados, com o mesmo comando ffmpeg, e para se o hash divergir.
+- **Validação interna:** reproduz `h3_reais.csv` na faixa 0 com diferença zero e o $\rho$ da faixa 2 de `06_execucao.json`.
+- **Entradas extras:** `dados/divisao.csv` e o dataset (só o conjunto de ajuste), localizado em `dados/NeuralFilmGrainRendering/` ou baixado via KaggleHub.
+- **Saídas:** `resultados/h3_sensibilidade.csv` (ranking e Spearman por faixa fixa), `resultados/h3_regua.csv` (desvio verdadeiro, $\sigma_{\text{ref}}$ e $\hat{\sigma}$ por faixa no ajuste), `resultados/06b_execucao.json` e `resultados/figuras/h3_regua_sensibilidade.png`.
+- **Execução:** CPU, Jupyter local ou Colab, de cima para baixo.

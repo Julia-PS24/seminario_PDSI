@@ -1,0 +1,97 @@
+{
+  "notebook": "notebooks/06_reais/06b_sensibilidade.ipynb",
+  "etapa": "06b",
+  "semente": 42,
+  "data_utc": "2026-12-03T19:04:44.403667+00:00",
+  "python": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+  "plataforma": "Windows-11-10.0.26200-SP0",
+  "versoes": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.2",
+    "scikit-image": "0.26.0",
+    "PyWavelets": "1.10.0",
+    "pillow": "13.0.0",
+    "imageio-ffmpeg": "0.8.2"
+  },
+  "artefatos_entrada_sha256": {
+    "dados/reais/fontes.csv": "4754c161f7882b86ab9a0457777e8d5922a4eee1f4e355f72762720f26d47ca3",
+    "dados/reais/candidatos.csv": "43b2564e1e2757e0d36b060b87eca75dcf3e3870deca0b1265aa126e0e9719c1",
+    "dados/divisao.csv": "32ff47e4bbefde0fa880b1d02e5ca88be2d1b46f0b33de0f8512a32dcd48e544",
+    "resultados/h3_reais.csv": "ef49c7a4dc6238cf5c38354fab2b29e1aa285c2fabc20531a2c4946df8b556d2",
+    "resultados/parametros.json": "7a29839057b1610bc43a54fb9dbc20f0d93712ad25c89a505643e321c5388f6b",
+    "resultados/espectros.json": "6c67561657d2046150f094b61ded7b4e9df29a3a5a00ef600d954b98e5c509cd",
+    "resultados/resumo.csv": "1de80955de6c52807e9dc83efa3cd1ece1ce014344c53f03f2f66fbd965911cf",
+    "resultados/06_execucao.json": "e8a037306e2f31d44182e6718aba74635d4d22d3c327bf21614195dc40637562"
+  },
+  "quadros_reais": {
+    "n": 24,
+    "origem": "reutilizados",
+    "sha256_identico_fontes_csv": true
+  },
+  "validacao_notebook_06": {
+    "faixa_0_dif_max": 0.0,
+    "faixa_2_rho": 0.0
+  },
+  "sensibilidade_faixa_fixa": {
+    "0": {
+      "spearman_rho": -0.40583972495671394,
+      "spearman_p": 0.4246625075613642,
+      "h3_satisfeita": false
+    },
+    "1": {
+      "spearman_rho": -0.3946648814672956,
+      "spearman_p": 0.4387392515170163,
+      "h3_satisfeita": false
+    },
+    "2": {
+      "spearman_rho": 0.0,
+      "spearman_p": 1.0,
+      "h3_satisfeita": false
+    },
+    "3": {
+      "spearman_rho": -0.33806170189140666,
+      "spearman_p": 0.5122252586995416,
+      "h3_satisfeita": false
+    },
+    "4": {
+      "spearman_rho": -0.33806170189140666,
+      "spearman_p": 0.5122252586995416,
+      "h3_satisfeita": false
+    }
+  },
+  "diagnostico_regua": {
+    "conjunto": "ajuste",
+    "n_pares": 300,
+    "recorte": "256x256",
+    "sigma_ref_parseval": {
+      "0": 13.089453304656413,
+      "1": 19.01131327535837,
+      "2": 27.253473463765232,
+      "3": 34.57861682285352,
+      "4": 41.722599812781915
+    },
+    "sigma_hat_sintetico_medio": {
+      "0": 1.7396313314298826,
+      "1": 3.7220074270885632,
+      "2": 5.32309752631381,
+      "3": 6.363785725135177,
+      "4": 6.794379307203341
+    },
+    "acerto_regra_06_no_ajuste": 0.21666666666666667,
+    "sigma_hat_quadros_reais": {
+      "media": 0.7185994090936688,
+      "dp": 0.5369082195538473,
+      "min": 0.03743629451269098,
+      "max": 1.8657189204180429
+    },
+    "faixas_regua_consistente": {
+      "0": 24
+    }
+  },
+  "artefatos_saida_sha256": {
+    "resultados/h3_sensibilidade.csv": "6887ae8def80e0b026fd16f88ae824160b5d476083608197ff16c3da530d8aa1",
+    "resultados/h3_regua.csv": "4fc711fc9b29602e6bed17ba860e8993e0bd59c99c35c297b02f76fdd6245c17",
+    "resultados/figuras/h3_regua_sensibilidade.png": "7383a52984dcdfc9af2e013f9903de2c8e42fafcd9ecd119c7cf22e801744587"
+  }
+}

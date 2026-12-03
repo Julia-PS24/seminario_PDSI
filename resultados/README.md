@@ -10,6 +10,11 @@ Todas as sete etapas (`01_dados` a `07_benchmark`) foram executadas e auditadas,
   - `h3_resumo.csv`: resumo agregado por método, posições em ruído residual e nitidez, ranking real e ranking sintético (Spearman $\rho = -0{,}4058$, $p = 0{,}4247$; H3 refutada).
   - `06_execucao.json`: proveniência, hashes SHA-256 de todas as entradas, regra via Parseval, resultados principais, por filme e análise de sensibilidade na faixa 2 fixa ($\rho = 0{,}0$, $p = 1{,}0$).
   - Figuras: `figuras/h3_ranking.png` (trade-off ruído × nitidez e comparação de rankings) e `figuras/qualitativo_reais.png` (painel qualitativo com recortes 128×128 dos 3 filmes nos 7 casos).
+- **Etapa 06b (análise complementar de H3, `notebooks/06_reais/06b_sensibilidade.ipynb`, feita após os resultados):**
+  - `h3_sensibilidade.csv`: 30 linhas (5 faixas fixas × 6 métodos) com médias de ruído residual e nitidez, posições, ranking real, ranking sintético e Spearman por faixa ($\rho$ de $-0{,}41$ a $0{,}00$; H3 refutada em todas).
+  - `h3_regua.csv`: por faixa, nos 300 pares de ajuste (recorte 256×256), desvio verdadeiro do grão, $\sigma_{\text{ref}}$ de Parseval, $\hat{\sigma}$ de `estimate_sigma` e escolhas da regra do notebook 06.
+  - `06b_execucao.json`: proveniência, hashes de entradas e saídas, validação contra o notebook 06 e resultados.
+  - Figura: `figuras/h3_regua_sensibilidade.png` (régua de seleção de faixa e Spearman por faixa fixa).
 - **Etapa 07 (benchmark justo e custo computacional):**
   - `benchmark_tempo.csv`: 50 linhas com média, mediana, desvio-padrão, p95, vazão, speedup GPU vs. CPU e pico de RAM por método, dispositivo (`cpu` e `gpu_directml`), lote (`1` e `8`) e faixa (25 imagens estratificadas do teste, `481×321`).
   - `benchmark_custo.json`: metadados de hardware (`Ryzen 5 4600G` + `Radeon RX 7600`), parâmetros (665.921), MACs/FLOPs (205,64 GFLOPs/img na DnCNN), memória, escalabilidade (`256×256` a `1024×1024`), trade-off por faixa e amortização do treino (~45–46 mil quadros / ~31–32 min de vídeo 24 fps).
