@@ -30,3 +30,6 @@ venv/
 CLAUDE.local.md
 .DS_Store
 
+
+# demo interativa: dados gerados localmente (contém imagens do dataset)
+notebooks/05_avaliacao/demo_interativa/*.js
