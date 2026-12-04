@@ -33,3 +33,4 @@ CLAUDE.local.md
 
 # demo interativa: dados gerados localmente (contém imagens do dataset)
 notebooks/05_avaliacao/demo_interativa/*.js
+notebooks/08_demo_final/pagina/*.js
