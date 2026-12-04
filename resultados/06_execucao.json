@@ -1,0 +1,130 @@
+{
+  "notebook": "notebooks/06_reais/06_reais.ipynb",
+  "notebook_sha256": "752684e09e025851bc8ed297fe7628093d99a305066e25e89b2c4e7cb948a796",
+  "etapa": "06",
+  "semente": 42,
+  "data_utc": "2026-12-01T22:12:33.395110+00:00",
+  "python": "3.11.11 (main, Dec  6 2024, 18:05:41) [MSC v.1942 64 bit (AMD64)]",
+  "plataforma": "Windows-10-10.0.26200-SP0",
+  "dispositivo_rede": "privateuseone:0",
+  "versoes": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.1.1",
+    "scikit-image": "0.26.0",
+    "torch": "2.4.1"
+  },
+  "artefatos_entrada_sha256": {
+    "dados/reais/candidatos.csv": "43b2564e1e2757e0d36b060b87eca75dcf3e3870deca0b1265aa126e0e9719c1",
+    "dados/reais/fontes.csv": "4754c161f7882b86ab9a0457777e8d5922a4eee1f4e355f72762720f26d47ca3",
+    "resultados/parametros.json": "7a29839057b1610bc43a54fb9dbc20f0d93712ad25c89a505643e321c5388f6b",
+    "resultados/espectros.json": "6c67561657d2046150f094b61ded7b4e9df29a3a5a00ef600d954b98e5c509cd",
+    "resultados/resumo.csv": "1de80955de6c52807e9dc83efa3cd1ece1ce014344c53f03f2f66fbd965911cf",
+    "pesos/dncnn_gray_blind.pth": "cc2ac7fa2f248a7f7a3da414a848326634511ec8b5adb7799e857ed788067bfe",
+    "pesos/dncnn_grao.pth": "60674ea846db6c05d960a2bacbfe3b786e770c05b3f602e72384e4788757e549"
+  },
+  "n_quadros_reais": 24,
+  "quadros_por_filme": {
+    "BattleshipPotemkin": 8,
+    "ThePhantomoftheOpera": 8,
+    "TraderTh1956": 8
+  },
+  "resolucao_recorte": "256x256",
+  "regra_selecao_faixa": {
+    "descricao": "Faixa f* = argmin_f |estimate_sigma(regioes_planas_entrada) - sigma_ref(f)| usando sigma_ref(f) = sqrt(mean(Sn_64)) de resultados/espectros.json (sem recalibracao)",
+    "sigma_ref_por_faixa": {
+      "0": 13.089453304656413,
+      "1": 19.01131327535837,
+      "2": 27.253473463765232,
+      "3": 34.57861682285352,
+      "4": 41.722599812781915
+    },
+    "contagem_faixas_selecionadas": {
+      "0": 24
+    }
+  },
+  "metricas_sem_referencia": {
+    "ruido_residual": "Media de skimage.restoration.estimate_sigma sobre os 25% blocos 32x32 mais planos (menor gradiente medio de Sobel na entrada suavizada com sigma=1.5)",
+    "nitidez": "Variancia do Laplaciano sobre os 25% pixels de maior gradiente de Sobel (excluindo margem de 4 px)"
+  },
+  "h3_principal": {
+    "spearman_rho": -0.40583972495671394,
+    "spearman_p": 0.4246625075613642,
+    "limiar": 0.8,
+    "h3_satisfeita": false,
+    "ranking_sintetico": {
+      "dncnn_ajustada": 1.0,
+      "wiener": 2.0,
+      "passa_baixa": 3.0,
+      "mediana": 4.0,
+      "media": 5.0,
+      "dncnn_pre": 6.0
+    },
+    "ranking_real": {
+      "dncnn_pre": 1.0,
+      "dncnn_ajustada": 2.0,
+      "media": 3.0,
+      "mediana": 4.0,
+      "wiener": 5.5,
+      "passa_baixa": 5.5
+    }
+  },
+  "sensibilidade_faixa_2": {
+    "faixa_fixa": 2,
+    "spearman_rho": 0.0,
+    "spearman_p": 1.0,
+    "h3_satisfeita": false,
+    "ranking_real": {
+      "mediana": 1.5,
+      "passa_baixa": 1.5,
+      "dncnn_ajustada": 3.5,
+      "dncnn_pre": 3.5,
+      "wiener": 5.5,
+      "media": 5.5
+    }
+  },
+  "por_filme": {
+    "BattleshipPotemkin": {
+      "n_quadros": 8,
+      "spearman_rho": -0.1765469659009499,
+      "spearman_p": 0.7379309324353432,
+      "h3_satisfeita": false,
+      "ranking_real": {
+        "dncnn_ajustada": 1.5,
+        "dncnn_pre": 1.5,
+        "media": 3.0,
+        "mediana": 4.5,
+        "wiener": 4.5,
+        "passa_baixa": 6.0
+      }
+    },
+    "ThePhantomoftheOpera": {
+      "n_quadros": 8,
+      "spearman_rho": -0.3478626213914691,
+      "spearman_p": 0.4992532181146332,
+      "h3_satisfeita": false,
+      "ranking_real": {
+        "dncnn_pre": 1.0,
+        "dncnn_ajustada": 2.0,
+        "media": 3.5,
+        "mediana": 3.5,
+        "wiener": 5.0,
+        "passa_baixa": 6.0
+      }
+    },
+    "TraderTh1956": {
+      "n_quadros": 8,
+      "spearman_rho": -0.030358837035945815,
+      "spearman_p": 0.9544757346935634,
+      "h3_satisfeita": false,
+      "ranking_real": {
+        "dncnn_ajustada": 1.0,
+        "dncnn_pre": 2.0,
+        "media": 3.0,
+        "mediana": 5.0,
+        "wiener": 5.0,
+        "passa_baixa": 5.0
+      }
+    }
+  }
+}

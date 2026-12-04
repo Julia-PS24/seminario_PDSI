@@ -43,7 +43,7 @@ def desenhar(eixo: Axes) -> None:
     """Monta todas as caixas e setas do fluxograma."""
     caixa(eixo, 4.2, 11.0, 7.0, 1.1,
           'Neural Film Grain Rendering Dataset\nimagem limpa + 20 granuladas, raio conhecido → 5 faixas', COR_DADOS)
-    caixa(eixo, 10.4, 11.0, 2.9, 1.1, 'Quadros reais\nPrelinger Archives\n(sem gabarito)', COR_DADOS)
+    caixa(eixo, 10.4, 11.0, 2.9, 1.1, '24 quadros reais\n3 filmes do Internet Archive\n(sem gabarito)', COR_DADOS)
     caixa(eixo, 4.2, 9.3, 7.0, 0.9, 'Divisão por imagem limpa: treino · ajuste · teste (semente 42)', COR_PROCESSO)
     caixa(eixo, 1.7, 7.3, 2.0, 1.7, 'Análise do grão\n(conj. de ajuste)\nPSD, perfil radial,\nplanura', COR_PROCESSO)
     caixa(eixo, 4.2, 7.3, 2.0, 1.7, 'Ajuste dos clássicos\n(conj. de ajuste)\nparâmetros e PSD\ndo Wiener', COR_PROCESSO)

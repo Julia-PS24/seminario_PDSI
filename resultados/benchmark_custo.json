@@ -1,0 +1,613 @@
+{
+  "protocolo": {
+    "semente": 42,
+    "n_imagens_teste": 25,
+    "n_por_faixa": 5,
+    "warmup": 3,
+    "repeticoes_classicos_cpu": 5,
+    "repeticoes_rede_cpu": 3,
+    "repeticoes_rede_gpu_b1": 5,
+    "batch_gpu": 8,
+    "repeticoes_rede_gpu_batch": 10
+  },
+  "hardware": {
+    "cpu_modelo": "AMD Ryzen 5 4600G with Radeon Graphics",
+    "cpu_nucleos_logicos": 12,
+    "torch_num_threads": 6,
+    "torch_num_interop_threads": 6,
+    "ram_total_gb": 15.87,
+    "gpu_disponivel": true,
+    "gpu_backend": "directml",
+    "gpu_modelo": "AMD Radeon RX 7600",
+    "gpu_dispositivo": "privateuseone:0",
+    "plataforma": "Windows-10-10.0.26200-SP0",
+    "torch_versao": "2.4.1+cpu"
+  },
+  "complexidade": {
+    "resolucao_nativa": [
+      481,
+      321
+    ],
+    "pixels_nativos": 154401,
+    "dncnn": {
+      "camadas_conv2d": 20,
+      "parametros": 665921,
+      "tamanho_disco_pre_mb": 2.545,
+      "tamanho_disco_ajustada_mb": 2.552,
+      "tamanho_ram_pesos_fp32_mb": 2.54,
+      "macs_por_imagem": 102630962304,
+      "gmacs_por_imagem": 102.631,
+      "flops_por_imagem": 205637736642,
+      "gflops_por_imagem": 205.638
+    },
+    "classicos": {
+      "media": {
+        "complexidade": "O(HW) separável",
+        "flops_img": 926406,
+        "mflops_img": 0.93
+      },
+      "mediana": {
+        "complexidade": "O(HW * k^2)",
+        "ops_por_faixa": {
+          "0": 3474022,
+          "1": 9650062,
+          "2": 18914122,
+          "3": 46706302,
+          "4": 65234422
+        },
+        "mops_media": 28.8
+      },
+      "passa_baixa": {
+        "complexidade": "O(HW log(HW))",
+        "flops_img": 27230658,
+        "mflops_img": 27.23
+      },
+      "wiener": {
+        "complexidade": "O(N_blocos * b^2 log b)",
+        "blocos_por_faixa": {
+          "0": 816,
+          "1": 266,
+          "2": 266,
+          "3": 266,
+          "4": 266
+        },
+        "flops_por_faixa": {
+          "0": 87890721,
+          "1": 136346401,
+          "2": 136346401,
+          "3": 136346401,
+          "4": 136346401
+        },
+        "mflops_media": 126.66
+      }
+    },
+    "razao_flops_dncnn_vs_wiener": 1623.6,
+    "razao_flops_dncnn_vs_media": 221973.7
+  },
+  "memoria_por_metodo": {
+    "media_cpu": {
+      "tracemalloc_pico_mb": 2.358,
+      "rss_delta_mb": 0.004,
+      "rss_total_mb": 381.07
+    },
+    "mediana_cpu": {
+      "tracemalloc_pico_mb": 2.358,
+      "rss_delta_mb": 0.004,
+      "rss_total_mb": 381.16
+    },
+    "passa_baixa_cpu": {
+      "tracemalloc_pico_mb": 7.077,
+      "rss_delta_mb": 0.0,
+      "rss_total_mb": 381.35
+    },
+    "wiener_cpu": {
+      "tracemalloc_pico_mb": 11.797,
+      "rss_delta_mb": 0.0,
+      "rss_total_mb": 381.41
+    },
+    "dncnn_pre_cpu": {
+      "tracemalloc_pico_mb": 2.359,
+      "rss_delta_mb": 0.078,
+      "rss_total_mb": 502.25
+    },
+    "dncnn_ajustada_cpu": {
+      "tracemalloc_pico_mb": 2.359,
+      "rss_delta_mb": 0.0,
+      "rss_total_mb": 502.21
+    },
+    "dncnn_pre_gpu_directml_b1": {
+      "tracemalloc_pico_mb": 2.359,
+      "rss_delta_mb": 0.004,
+      "rss_total_mb": 516.77
+    },
+    "dncnn_ajustada_gpu_directml_b1": {
+      "tracemalloc_pico_mb": 2.359,
+      "rss_delta_mb": 0.0,
+      "rss_total_mb": 418.29
+    }
+  },
+  "qualidade_global_teste": {
+    "dncnn_ajustada": {
+      "psnr_medio_db": 25.1996,
+      "ssim_medio": 0.6662,
+      "n_teste": 2000
+    },
+    "dncnn_pre": {
+      "psnr_medio_db": 20.5373,
+      "ssim_medio": 0.4192,
+      "n_teste": 2000
+    },
+    "granulada": {
+      "psnr_medio_db": 20.526,
+      "ssim_medio": 0.4186,
+      "n_teste": 2000
+    },
+    "media": {
+      "psnr_medio_db": 22.9225,
+      "ssim_medio": 0.539,
+      "n_teste": 2000
+    },
+    "mediana": {
+      "psnr_medio_db": 22.9899,
+      "ssim_medio": 0.5363,
+      "n_teste": 2000
+    },
+    "passa_baixa": {
+      "psnr_medio_db": 23.2442,
+      "ssim_medio": 0.5629,
+      "n_teste": 2000
+    },
+    "wiener": {
+      "psnr_medio_db": 23.4337,
+      "ssim_medio": 0.5667,
+      "n_teste": 2000
+    }
+  },
+  "escalabilidade_resolucao": [
+    {
+      "resolucao": "256x256",
+      "altura": 256,
+      "largura": 256,
+      "megapixels": 0.0655,
+      "media_cpu_ms": 0.62,
+      "mediana_cpu_ms": 37.38,
+      "passa_baixa_cpu_ms": 5.1,
+      "wiener_cpu_ms": 21.98,
+      "dncnn_ajustada_cpu_ms": 316.97,
+      "dncnn_ajustada_gpu_ms": 8.14,
+      "speedup_gpu_vs_cpu": 38.94
+    },
+    {
+      "resolucao": "321x481",
+      "altura": 321,
+      "largura": 481,
+      "megapixels": 0.1544,
+      "media_cpu_ms": 1.28,
+      "mediana_cpu_ms": 85.53,
+      "passa_baixa_cpu_ms": 21.49,
+      "wiener_cpu_ms": 47.89,
+      "dncnn_ajustada_cpu_ms": 685.89,
+      "dncnn_ajustada_gpu_ms": 20.92,
+      "speedup_gpu_vs_cpu": 32.79
+    },
+    {
+      "resolucao": "512x512",
+      "altura": 512,
+      "largura": 512,
+      "megapixels": 0.2621,
+      "media_cpu_ms": 4.97,
+      "mediana_cpu_ms": 144.33,
+      "passa_baixa_cpu_ms": 24.11,
+      "wiener_cpu_ms": 64.43,
+      "dncnn_ajustada_cpu_ms": 1150.12,
+      "dncnn_ajustada_gpu_ms": 34.2,
+      "speedup_gpu_vs_cpu": 33.63
+    },
+    {
+      "resolucao": "1024x1024",
+      "altura": 1024,
+      "largura": 1024,
+      "megapixels": 1.0486,
+      "media_cpu_ms": 21.45,
+      "mediana_cpu_ms": 549.15,
+      "passa_baixa_cpu_ms": 112.64,
+      "wiener_cpu_ms": 219.5,
+      "dncnn_ajustada_cpu_ms": 5110.69,
+      "dncnn_ajustada_gpu_ms": 131.75,
+      "speedup_gpu_vs_cpu": 38.79
+    }
+  ],
+  "tradeoff_por_faixa": [
+    {
+      "faixa": 0,
+      "metodo": "media",
+      "psnr_db": 25.9359,
+      "ssim": 0.7336,
+      "ganho_vs_entrada_db": -1.012,
+      "ganho_vs_wiener_db": -0.9701,
+      "ganho_ssim_vs_wiener": -0.0135,
+      "tempo_cpu_ms": 1.28,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 0,
+      "metodo": "mediana",
+      "psnr_db": 26.428,
+      "ssim": 0.744,
+      "ganho_vs_entrada_db": -0.5199,
+      "ganho_vs_wiener_db": -0.478,
+      "ganho_ssim_vs_wiener": -0.0032,
+      "tempo_cpu_ms": 14.128,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 0,
+      "metodo": "passa_baixa",
+      "psnr_db": 26.9033,
+      "ssim": 0.7468,
+      "ganho_vs_entrada_db": -0.0445,
+      "ganho_vs_wiener_db": -0.0027,
+      "ganho_ssim_vs_wiener": -0.0003,
+      "tempo_cpu_ms": 21.726,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 0,
+      "metodo": "wiener",
+      "psnr_db": 26.906,
+      "ssim": 0.7472,
+      "ganho_vs_entrada_db": -0.0418,
+      "ganho_vs_wiener_db": 0.0,
+      "ganho_ssim_vs_wiener": 0.0,
+      "tempo_cpu_ms": 75.071,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 0,
+      "metodo": "dncnn_pre",
+      "psnr_db": 26.9465,
+      "ssim": 0.746,
+      "ganho_vs_entrada_db": -0.0014,
+      "ganho_vs_wiener_db": 0.0405,
+      "ganho_ssim_vs_wiener": -0.0011,
+      "tempo_cpu_ms": 721.744,
+      "tempo_gpu_b1_ms": 20.485
+    },
+    {
+      "faixa": 0,
+      "metodo": "dncnn_ajustada",
+      "psnr_db": 28.8774,
+      "ssim": 0.8301,
+      "ganho_vs_entrada_db": 1.9295,
+      "ganho_vs_wiener_db": 1.9713,
+      "ganho_ssim_vs_wiener": 0.0829,
+      "tempo_cpu_ms": 734.015,
+      "tempo_gpu_b1_ms": 21.738
+    },
+    {
+      "faixa": 1,
+      "metodo": "media",
+      "psnr_db": 23.5814,
+      "ssim": 0.5698,
+      "ganho_vs_entrada_db": 1.0231,
+      "ganho_vs_wiener_db": -0.383,
+      "ganho_ssim_vs_wiener": -0.0164,
+      "tempo_cpu_ms": 1.288,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 1,
+      "metodo": "mediana",
+      "psnr_db": 23.8403,
+      "ssim": 0.571,
+      "ganho_vs_entrada_db": 1.282,
+      "ganho_vs_wiener_db": -0.1241,
+      "ganho_ssim_vs_wiener": -0.0152,
+      "tempo_cpu_ms": 47.604,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 1,
+      "metodo": "passa_baixa",
+      "psnr_db": 23.7396,
+      "ssim": 0.5791,
+      "ganho_vs_entrada_db": 1.1813,
+      "ganho_vs_wiener_db": -0.2248,
+      "ganho_ssim_vs_wiener": -0.0071,
+      "tempo_cpu_ms": 21.655,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 1,
+      "metodo": "wiener",
+      "psnr_db": 23.9644,
+      "ssim": 0.5862,
+      "ganho_vs_entrada_db": 1.4061,
+      "ganho_vs_wiener_db": 0.0,
+      "ganho_ssim_vs_wiener": 0.0,
+      "tempo_cpu_ms": 48.545,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 1,
+      "metodo": "dncnn_pre",
+      "psnr_db": 22.5699,
+      "ssim": 0.4785,
+      "ganho_vs_entrada_db": 0.0116,
+      "ganho_vs_wiener_db": -1.3945,
+      "ganho_ssim_vs_wiener": -0.1077,
+      "tempo_cpu_ms": 712.114,
+      "tempo_gpu_b1_ms": 19.497
+    },
+    {
+      "faixa": 1,
+      "metodo": "dncnn_ajustada",
+      "psnr_db": 25.9768,
+      "ssim": 0.7116,
+      "ganho_vs_entrada_db": 3.4185,
+      "ganho_vs_wiener_db": 2.0124,
+      "ganho_ssim_vs_wiener": 0.1254,
+      "tempo_cpu_ms": 737.376,
+      "tempo_gpu_b1_ms": 18.857
+    },
+    {
+      "faixa": 2,
+      "metodo": "media",
+      "psnr_db": 22.1848,
+      "ssim": 0.4953,
+      "ganho_vs_entrada_db": 2.5874,
+      "ganho_vs_wiener_db": -0.3597,
+      "ganho_ssim_vs_wiener": -0.032,
+      "tempo_cpu_ms": 1.308,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 2,
+      "metodo": "mediana",
+      "psnr_db": 22.2654,
+      "ssim": 0.4899,
+      "ganho_vs_entrada_db": 2.668,
+      "ganho_vs_wiener_db": -0.279,
+      "ganho_ssim_vs_wiener": -0.0374,
+      "tempo_cpu_ms": 85.308,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 2,
+      "metodo": "passa_baixa",
+      "psnr_db": 22.3563,
+      "ssim": 0.5168,
+      "ganho_vs_entrada_db": 2.7589,
+      "ganho_vs_wiener_db": -0.1881,
+      "ganho_ssim_vs_wiener": -0.0106,
+      "tempo_cpu_ms": 21.782,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 2,
+      "metodo": "wiener",
+      "psnr_db": 22.5445,
+      "ssim": 0.5274,
+      "ganho_vs_entrada_db": 2.9471,
+      "ganho_vs_wiener_db": 0.0,
+      "ganho_ssim_vs_wiener": 0.0,
+      "tempo_cpu_ms": 48.387,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 2,
+      "metodo": "dncnn_pre",
+      "psnr_db": 19.6146,
+      "ssim": 0.3557,
+      "ganho_vs_entrada_db": 0.0172,
+      "ganho_vs_wiener_db": -2.9299,
+      "ganho_ssim_vs_wiener": -0.1716,
+      "tempo_cpu_ms": 707.995,
+      "tempo_gpu_b1_ms": 18.803
+    },
+    {
+      "faixa": 2,
+      "metodo": "dncnn_ajustada",
+      "psnr_db": 24.3533,
+      "ssim": 0.6379,
+      "ganho_vs_entrada_db": 4.7559,
+      "ganho_vs_wiener_db": 1.8088,
+      "ganho_ssim_vs_wiener": 0.1105,
+      "tempo_cpu_ms": 712.832,
+      "tempo_gpu_b1_ms": 18.648
+    },
+    {
+      "faixa": 3,
+      "metodo": "media",
+      "psnr_db": 21.7183,
+      "ssim": 0.456,
+      "ganho_vs_entrada_db": 4.3164,
+      "ganho_vs_wiener_db": -0.4064,
+      "ganho_ssim_vs_wiener": -0.0351,
+      "tempo_cpu_ms": 1.262,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 3,
+      "metodo": "mediana",
+      "psnr_db": 21.5773,
+      "ssim": 0.4511,
+      "ganho_vs_entrada_db": 4.1754,
+      "ganho_vs_wiener_db": -0.5474,
+      "ganho_ssim_vs_wiener": -0.04,
+      "tempo_cpu_ms": 184.734,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 3,
+      "metodo": "passa_baixa",
+      "psnr_db": 21.7772,
+      "ssim": 0.4951,
+      "ganho_vs_entrada_db": 4.3753,
+      "ganho_vs_wiener_db": -0.3475,
+      "ganho_ssim_vs_wiener": 0.004,
+      "tempo_cpu_ms": 21.794,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 3,
+      "metodo": "wiener",
+      "psnr_db": 22.1247,
+      "ssim": 0.4911,
+      "ganho_vs_entrada_db": 4.7228,
+      "ganho_vs_wiener_db": 0.0,
+      "ganho_ssim_vs_wiener": 0.0,
+      "tempo_cpu_ms": 48.692,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 3,
+      "metodo": "dncnn_pre",
+      "psnr_db": 17.4189,
+      "ssim": 0.2677,
+      "ganho_vs_entrada_db": 0.017,
+      "ganho_vs_wiener_db": -4.7059,
+      "ganho_ssim_vs_wiener": -0.2234,
+      "tempo_cpu_ms": 770.347,
+      "tempo_gpu_b1_ms": 18.741
+    },
+    {
+      "faixa": 3,
+      "metodo": "dncnn_ajustada",
+      "psnr_db": 23.6571,
+      "ssim": 0.5868,
+      "ganho_vs_entrada_db": 6.2552,
+      "ganho_vs_wiener_db": 1.5324,
+      "ganho_ssim_vs_wiener": 0.0957,
+      "tempo_cpu_ms": 717.073,
+      "tempo_gpu_b1_ms": 18.669
+    },
+    {
+      "faixa": 4,
+      "metodo": "media",
+      "psnr_db": 20.9499,
+      "ssim": 0.4242,
+      "ganho_vs_entrada_db": 5.2524,
+      "ganho_vs_wiener_db": -0.389,
+      "ganho_ssim_vs_wiener": -0.0428,
+      "tempo_cpu_ms": 1.309,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 4,
+      "metodo": "mediana",
+      "psnr_db": 20.5815,
+      "ssim": 0.4087,
+      "ganho_vs_entrada_db": 4.8841,
+      "ganho_vs_wiener_db": -0.7574,
+      "ganho_ssim_vs_wiener": -0.0584,
+      "tempo_cpu_ms": 248.968,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 4,
+      "metodo": "passa_baixa",
+      "psnr_db": 21.1382,
+      "ssim": 0.4611,
+      "ganho_vs_entrada_db": 5.4407,
+      "ganho_vs_wiener_db": -0.2008,
+      "ganho_ssim_vs_wiener": -0.0059,
+      "tempo_cpu_ms": 21.716,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 4,
+      "metodo": "wiener",
+      "psnr_db": 21.3389,
+      "ssim": 0.467,
+      "ganho_vs_entrada_db": 5.6415,
+      "ganho_vs_wiener_db": 0.0,
+      "ganho_ssim_vs_wiener": 0.0,
+      "tempo_cpu_ms": 48.394,
+      "tempo_gpu_b1_ms": null
+    },
+    {
+      "faixa": 4,
+      "metodo": "dncnn_pre",
+      "psnr_db": 15.7112,
+      "ssim": 0.2226,
+      "ganho_vs_entrada_db": 0.0138,
+      "ganho_vs_wiener_db": -5.6277,
+      "ganho_ssim_vs_wiener": -0.2444,
+      "tempo_cpu_ms": 753.438,
+      "tempo_gpu_b1_ms": 18.91
+    },
+    {
+      "faixa": 4,
+      "metodo": "dncnn_ajustada",
+      "psnr_db": 22.8403,
+      "ssim": 0.5528,
+      "ganho_vs_entrada_db": 7.1428,
+      "ganho_vs_wiener_db": 1.5013,
+      "ganho_ssim_vs_wiener": 0.0857,
+      "tempo_cpu_ms": 721.059,
+      "tempo_gpu_b1_ms": 18.868
+    }
+  ],
+  "amortizacao": {
+    "treino_s": 1261.46,
+    "validacao_s": 319.66,
+    "custo_treino_total_s": 1581.12,
+    "custo_treino_total_min": 26.35,
+    "hardware_treino": "DirectML (AMD Radeon RX 7600)",
+    "ganho_global_dncnn_vs_wiener_db": 1.7659,
+    "ganho_global_dncnn_vs_entrada_db": 4.6736,
+    "razao_tempo_dncnn_cpu_vs_wiener_cpu": 13.46,
+    "razao_tempo_dncnn_cpu_vs_media_cpu": 561.82,
+    "razao_tempo_dncnn_gpu_b1_vs_wiener_cpu": 0.36,
+    "breakeven_gpu_b1_vs_wiener_cpu": {
+      "economia_ms_por_imagem": 34.462,
+      "imagens_para_amortizar": 45881,
+      "minutos_video_24fps": 31.86
+    },
+    "breakeven_gpu_b8_vs_wiener_cpu": {
+      "economia_ms_por_imagem": 35.328,
+      "imagens_para_amortizar": 44756,
+      "minutos_video_24fps": 31.08
+    },
+    "breakeven_gpu_b1_vs_passa_baixa_cpu": {
+      "economia_ms_por_imagem": 2.378,
+      "imagens_para_amortizar": 664841,
+      "minutos_video_24fps": 461.7
+    },
+    "breakeven_gpu_b8_vs_passa_baixa_cpu": {
+      "economia_ms_por_imagem": 3.245,
+      "imagens_para_amortizar": 487310,
+      "minutos_video_24fps": 338.41
+    },
+    "breakeven_gpu_b1_vs_mediana_cpu": {
+      "economia_ms_por_imagem": 96.792,
+      "imagens_para_amortizar": 16336,
+      "minutos_video_24fps": 11.34
+    },
+    "custo_treino_amortizado_por_img_ms": {
+      "1_000_imgs": 1581.12,
+      "10_000_imgs": 158.11,
+      "100_000_imgs": 15.81,
+      "1_000_000_imgs": 1.58
+    },
+    "recomendacoes_por_cenario": [
+      {
+        "cenario": "Grão muito fino (faixa 0, raio 0,025–0,18)",
+        "recomendacao": "Sem GPU ou sem ajuste fino, NÃO filtrar (entrada = 26,95 dB supera todos os clássicos e iguala dncnn_pre). Apenas dncnn_ajustada traz ganho real (+1,93 dB sobre a entrada)."
+      },
+      {
+        "cenario": "Restrição estrita de latência / CPU-only / embarcado",
+        "recomendacao": "Usar média (~1 ms/img, 22,92 dB) para tempo real estrito ou passa-baixa/Wiener (~20–55 ms/img, 23,24–23,43 dB) para melhor compromisso em CPU; DnCNN em CPU é dezenas de vezes mais lenta."
+      },
+      {
+        "cenario": "Restauro offline ou pipeline de vídeo com GPU disponível (ex.: pré-processamento AV1)",
+        "recomendacao": "DnCNN ajustada domina a fronteira de Pareto: supera Wiener em +1,50 a +2,01 dB nas 5 faixas e roda mais rápido na RX 7600 do que Wiener em CPU, amortizando os 26,4 min de treino em algumas dezenas de minutos de vídeo a 24 fps."
+      },
+      {
+        "cenario": "Ambiente sem pares limpo/granulado para treinar",
+        "recomendacao": "Evitar DnCNN pré-treinada em ruído branco (20,54 dB, praticamente igual à entrada); preferir Wiener com espectro estimado ou passa-baixa gaussiano."
+      }
+    ]
+  }
+}

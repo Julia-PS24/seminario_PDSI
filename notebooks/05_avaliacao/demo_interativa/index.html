@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remoção de Grão</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f4f2ee; --surface:#fcfcfb; --surface-2:#ebe8e2; --text:#0b0b0b; --muted:#52514e; --faint:#8a877f;
+  --line:#d9d4cb; --grid:#e8e4dc; --accent:#c2410c; --good:#15803d; --bad:#b91c1c;
+  --s-gran:#8a877f; --s-wien:#2a78d6; --s-pre:#eb6834; --s-aj:#1baf7a; --s-media:#eda100; --s-mediana:#e87ba4; --s-pb:#6250d6;
+  --q1:#b9d3f3; --q2:#86b2ea; --q3:#4f8ddc; --q4:#2a6cc0; --q5:#1b4a8a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#121210; --surface:#1a1a19; --surface-2:#262522; --text:#f0efec; --muted:#c3c2b7; --faint:#8f8c84;
+    --line:#36342f; --grid:#2a2926; --accent:#fb923c; --good:#4ade80; --bad:#f87171;
+    --s-gran:#8f8c84; --s-wien:#3987e5; --s-pre:#d95926; --s-aj:#199e70; --s-media:#c98500; --s-mediana:#d55181; --s-pb:#9085e9;
+    --q1:#2f5a94; --q2:#3a6fb3; --q3:#3a75c2; --q4:#6b9de0; --q5:#a9c8f2;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121210; --surface:#1a1a19; --surface-2:#262522; --text:#f0efec; --muted:#c3c2b7; --faint:#8f8c84;
+  --line:#36342f; --grid:#2a2926; --accent:#fb923c; --good:#4ade80; --bad:#f87171;
+  --s-gran:#8f8c84; --s-wien:#3987e5; --s-pre:#d95926; --s-aj:#199e70; --s-media:#c98500; --s-mediana:#d55181; --s-pb:#9085e9;
+  --q1:#2f5a94; --q2:#3a6fb3; --q3:#3a75c2; --q4:#6b9de0; --q5:#a9c8f2;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+@media (max-width:700px){.wrap{padding:0 16px}}
+header{padding-top:26px}
+header .kicker{color:var(--accent);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+header h1{margin:4px 0 4px;font-size:28px;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted);max-width:780px}
+nav.tabs{display:flex;gap:4px;margin-top:18px;border-bottom:1px solid var(--line)}
+nav.tabs button{font:inherit;font-weight:600;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px 16px;cursor:pointer;margin-bottom:-1px}
+nav.tabs button:hover{color:var(--text)}
+nav.tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+.page{display:none;padding:18px 0 40px}
+.page.on{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:600}
+.card h3{font-size:16px;margin:0 0 2px}
+.card .sub{color:var(--muted);font-size:13px;margin:0 0 10px}
+button.chip{font:inherit;border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:10px;padding:7px 12px;font-size:13px;cursor:pointer;transition:.15s}
+button.chip:hover{border-color:var(--accent)}
+button.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.nota{font-size:13px;color:var(--muted);margin:8px 0 0}
+
+/* Comparador */
+.comp{display:grid;grid-template-columns:280px 1fr;gap:20px}
+@media (max-width:900px){.comp{grid-template-columns:1fr}}
+.side{display:flex;flex-direction:column;gap:14px}
+.faixas{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.faixas button{padding:8px 4px}
+.faixas button b{display:block;font-size:17px}
+.faixas button small{font-size:10px;opacity:.8}
+.escala{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:6px}
+.pares{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.grp{display:flex;gap:6px;flex-wrap:wrap}
+.viewer{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:481/321;cursor:ew-resize;user-select:none;touch-action:none}
+.viewer .stage{position:absolute;inset:0;transform-origin:50% 50%;transition:transform .12s}
+.viewer img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.divisor{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.3);pointer-events:none}
+.divisor::after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.tag{position:absolute;top:10px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(0,0,0,.6);color:#fff;pointer-events:none}
+.tag.l{left:10px}.tag.r{right:10px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+@media (max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}}
+.m{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);position:relative;cursor:pointer;transition:.15s}
+.m:hover{border-color:var(--accent)}
+.m.sel{outline:2px solid var(--accent);outline-offset:-1px}
+.m .nome{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.m .psnr{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.m .psnr small{font-size:13px;font-weight:500;color:var(--muted)}
+.m .delta{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.m .ssim{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.m .best{position:absolute;top:10px;right:10px;font-size:10px;font-weight:700;color:#fff;background:var(--good);padding:2px 7px;border-radius:999px}
+.pos{color:var(--good)}.neg{color:var(--bad)}.zero{color:var(--muted)}
+.insight{margin-top:14px;padding:12px 14px;border-left:3px solid var(--accent);background:var(--surface-2);border-radius:0 10px 10px 0;font-size:14px}
+
+/* Resultados */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile .rot{font-size:12px;color:var(--muted)}
+.tile .val{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.tile .val small{font-size:14px;color:var(--muted);font-weight:500}
+.tile .cmp{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.graficos{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.graficos{grid-template-columns:1fr}}
+.full{grid-column:1/-1}
+.legenda{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.legenda button{font:inherit;font-size:12px;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:4px 10px;cursor:pointer}
+.legenda button.off{opacity:.4}
+.legenda button.off .sw{background:transparent!important;outline:1.5px solid var(--faint)}
+.legenda.static span{font-size:12px;display:flex;align-items:center;gap:6px;color:var(--muted);margin-right:10px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart svg text{font-family:inherit}
+.tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:10;display:none;min-width:150px;font-variant-numeric:tabular-nums}
+.tip b{display:block;margin-bottom:4px}
+.tip .r{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.tip .r span:first-child{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.cardfoot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px}
+.cardfoot .nota{margin:0}
+.lnk{font:inherit;font-size:12px;background:none;border:0;color:var(--accent);cursor:pointer;padding:0;white-space:nowrap}
+table.dt{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px;font-variant-numeric:tabular-nums}
+table.dt th,table.dt td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}
+table.dt th:first-child,table.dt td:first-child{text-align:left}
+table.dt th{color:var(--muted);font-weight:600}
+.tw{overflow-x:auto}
+footer{color:var(--muted);font-size:12px;padding-bottom:30px}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="kicker">PDSI · Checkpoint 2</div>
+  <h1>Remoção de grão de filme</h1>
+  <p>Filtros clássicos e DnCNN avaliados em 2.000 pares de teste do NeuralFilmGrainRendering.</p>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="comparador" class="on">Comparador</button>
+    <button role="tab" data-tab="resultados">Resultados</button>
+  </nav>
+</header>
+
+<div class="wrap">
+<!-- ===================== COMPARADOR ===================== -->
+<section class="page on" id="pg-comparador">
+  <div class="comp">
+    <aside class="side">
+      <div class="card">
+        <h2>Tamanho do grão</h2>
+        <div class="faixas" id="faixas"></div>
+        <div class="escala"><span>← fino</span><span>grosso →</span></div>
+      </div>
+      <div class="card">
+        <h2>Exemplo</h2>
+        <div class="pares" id="pares"></div>
+        <p class="nota" id="info"></p>
+      </div>
+      <div class="card">
+        <h2>Como usar</h2>
+        <p class="nota" style="margin:0">Arraste a linha sobre a imagem. À esquerda fica a granulada e à direita o método escolhido. Use 2× ou 4× para ampliar a região sob o cursor.</p>
+      </div>
+    </aside>
+    <section class="card">
+      <div class="toolbar">
+        <div class="grp" id="metodos"></div>
+        <div class="grp" id="zoom"></div>
+      </div>
+      <div class="viewer" id="viewer">
+        <div class="stage" id="stage">
+          <img id="imgBase" alt="Granulada">
+          <img id="imgTop" alt="Resultado">
+        </div>
+        <div class="divisor" id="divisor"></div>
+        <span class="tag l">Granulada</span>
+        <span class="tag r" id="tagR">Resultado</span>
+      </div>
+      <div class="cards" id="cards"></div>
+      <div class="insight" id="insight"></div>
+    </section>
+  </div>
+</section>
+
+<!-- ===================== RESULTADOS ===================== -->
+<section class="page" id="pg-resultados">
+  <div class="tiles" id="tiles"></div>
+  <div class="graficos">
+    <div class="card full">
+      <h3>PSNR médio por faixa de grão</h3>
+      <p class="sub">Quanto maior, mais perto da imagem limpa. Clique na legenda para mostrar ou esconder métodos.</p>
+      <div class="legenda" id="leg-psnr"></div>
+      <div class="chart" id="ch-psnr"></div>
+      <div class="cardfoot"><p class="nota">Médias de resumo.csv · n = 431, 400, 357, 394 e 418 pares por faixa.</p><button class="lnk" data-tabela="psnr">Ver tabela</button></div>
+      <div class="tw" id="tb-psnr" hidden></div>
+    </div>
+    <div class="card">
+      <h3>H2 · Ganho da DnCNN sobre o Wiener</h3>
+      <p class="sub">Diferença de PSNR (dB) em cada faixa. Acima de zero, a rede supera o Wiener.</p>
+      <div class="legenda static" id="leg-h2"></div>
+      <div class="chart" id="ch-h2"></div>
+      <div class="cardfoot"><p class="nota">Wilcoxon pareado: p &lt; 10⁻¹² em todas as faixas.</p><button class="lnk" data-tabela="h2">Ver tabela</button></div>
+      <div class="tw" id="tb-h2" hidden></div>
+    </div>
+    <div class="card">
+      <h3>SSIM médio por faixa de grão</h3>
+      <p class="sub">Similaridade estrutural (0 a 1). Usa os mesmos métodos marcados acima.</p>
+      <div class="chart" id="ch-ssim"></div>
+      <div class="cardfoot"><p class="nota">Médias de resumo.csv.</p><button class="lnk" data-tabela="ssim">Ver tabela</button></div>
+      <div class="tw" id="tb-ssim" hidden></div>
+    </div>
+    <div class="card">
+      <h3>H1 · O grão é ruído colorido</h3>
+      <p class="sub">Perfil radial do espectro do grão, normalizado. Ruído branco seria uma linha plana.</p>
+      <div class="legenda static" id="leg-h1"></div>
+      <div class="chart" id="ch-h1"></div>
+      <div class="cardfoot"><p class="nota">Espectro medido (espectros.json, bloco 64). Escala log.</p><button class="lnk" data-tabela="h1">Ver tabela</button></div>
+      <div class="tw" id="tb-h1" hidden></div>
+    </div>
+    <div class="card">
+      <h3>H1 · Planura espectral</h3>
+      <p class="sub">1 = ruído branco (plano). Quanto menor, mais concentrado em poucas frequências.</p>
+      <div class="legenda static" id="leg-plan"></div>
+      <div class="chart" id="ch-plan"></div>
+      <div class="cardfoot"><p class="nota">h1_planura.csv · controle = ruído branco sintético.</p><button class="lnk" data-tabela="plan">Ver tabela</button></div>
+      <div class="tw" id="tb-plan" hidden></div>
+    </div>
+    <div class="card full">
+      <h3>Ajuste fino da DnCNN</h3>
+      <p class="sub">PSNR médio nos 300 pares de ajuste durante o treino. O melhor ponto foi salvo como dncnn_grao.pth.</p>
+      <div class="chart" id="ch-curva"></div>
+      <div class="cardfoot"><p class="nota">dncnn_curva.csv · lote 64, taxa 1e-4, até 2.000 passos.</p><button class="lnk" data-tabela="curva">Ver tabela</button></div>
+      <div class="tw" id="tb-curva" hidden></div>
+    </div>
+  </div>
+</section>
+</div>
+<footer class="wrap">Gerado por notebooks/05_avaliacao/05_demo_interativa.ipynb. As métricas dos exemplos são conferidas contra resultados.csv, e os gráficos leem os CSVs de resultados/.</footer>
+<div class="tip" id="tip"></div>
+
+<script src="dados.js"></script>
+<script src="graficos.js"></script>
+<script>
+if (typeof DADOS === 'undefined' || typeof GRAF === 'undefined') {
+  document.body.innerHTML = '<p style="padding:24px;font:16px system-ui">Dados não encontrados. Execute <code>notebooks/05_avaliacao/05_demo_interativa.ipynb</code> para gerar <code>dados.js</code> e <code>graficos.js</code> nesta pasta.</p>';
+  throw new Error('dados.js ou graficos.js ausente');
+}
+const $ = id => document.getElementById(id);
+const css = () => getComputedStyle(document.documentElement);
+const cor = v => css().getPropertyValue(v).trim();
+const fmt = (v, d = 2) => v.toFixed(d).replace('.', ',');
+const sinal = (v, d = 2) => (v >= 0 ? '+' : '−') + fmt(Math.abs(v), d);
+
+const MET = {
+  granulada:{n:'Granulada', c:'--s-gran'},
+  wiener:{n:'Wiener', c:'--s-wien'},
+  dncnn_pre:{n:'DnCNN pré-treinada', c:'--s-pre'},
+  dncnn_ajustada:{n:'DnCNN ajustada', c:'--s-aj'},
+  media:{n:'Média', c:'--s-media'},
+  mediana:{n:'Mediana', c:'--s-mediana'},
+  passa_baixa:{n:'Passa-baixa', c:'--s-pb'},
+};
+const FAIXA_ROT = ['0 · fino', '1', '2', '3', '4 · grosso'];
+
+/* ---------- abas ---------- */
+function abrirAba(t){
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'pg-' + t));
+  try { history.replaceState(null, '', '#' + t); } catch (e) {}
+  if (t === 'resultados') renderResultados();
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => abrirAba(b.dataset.tab));
+
+/* =============== COMPARADOR =============== */
+const COMP = [['wiener','Wiener'],['dncnn_pre','DnCNN pré'],['dncnn_ajustada','DnCNN ajustada'],['limpa','Limpa (referência)']];
+const NOMES_F = ['fino','','','','grosso'];
+let st = {faixa:4, par:0, metodo:'dncnn_ajustada', zoom:1, pos:50};
+const paresDaFaixa = () => DADOS.pares.filter(p => p.faixa === st.faixa);
+const parAtual = () => paresDaFaixa()[st.par];
+
+function renderComparador(){
+  $('faixas').innerHTML = [0,1,2,3,4].map(f => `<button class="chip ${f===st.faixa?'on':''}" data-f="${f}"><b>${f}</b><small>${NOMES_F[f]||'&nbsp;'}</small></button>`).join('');
+  $('pares').innerHTML = paresDaFaixa().map((p,i) => `<button class="chip ${i===st.par?'on':''}" data-p="${i}">${p.id.replace('test/','#')}</button>`).join('');
+  $('metodos').innerHTML = COMP.map(([k,n]) => `<button class="chip ${k===st.metodo?'on':''}" data-m="${k}">${n}</button>`).join('');
+  $('zoom').innerHTML = [1,2,4].map(z => `<button class="chip ${z===st.zoom?'on':''}" data-z="${z}">${z}×</button>`).join('');
+
+  const p = parAtual(), g = p.metodos.granulada.psnr;
+  $('imgBase').src = p.metodos.granulada.img;
+  $('imgTop').src = st.metodo === 'limpa' ? p.limpa : p.metodos[st.metodo].img;
+  $('tagR').textContent = COMP.find(c => c[0] === st.metodo)[1];
+  $('stage').style.transform = `scale(${st.zoom})`;
+  $('info').textContent = `Raio do grão ${fmt(p.raio)} · faixa ${p.faixa}`;
+  setPos(st.pos);
+
+  const ordem = ['granulada','wiener','dncnn_pre','dncnn_ajustada'];
+  const best = ordem.reduce((a,b) => p.metodos[b].psnr > p.metodos[a].psnr ? b : a);
+  $('cards').innerHTML = ordem.map(k => {
+    const v = p.metodos[k], d = v.psnr - g;
+    const cls = k==='granulada' ? 'zero' : d > 0.05 ? 'pos' : d < -0.05 ? 'neg' : 'zero';
+    return `<div class="m ${k===st.metodo?'sel':''}" ${k==='granulada'?'':`data-m="${k}"`}>
+      ${k===best?'<span class="best">MELHOR</span>':''}
+      <div class="nome"><i class="sw" style="background:var(${MET[k].c})"></i>${MET[k].n}</div>
+      <div class="psnr">${fmt(v.psnr)} <small>dB</small></div>
+      <div class="delta ${cls}">${k==='granulada'?'referência':sinal(d)+' dB'}</div>
+      <div class="ssim">SSIM ${fmt(v.ssim,3)}</div></div>`;
+  }).join('');
+  const w = p.metodos.wiener.psnr - g, a = p.metodos.dncnn_ajustada.psnr - g, pr = p.metodos.dncnn_pre.psnr - g;
+  $('insight').innerHTML = `A rede <b>pré-treinada</b> praticamente não altera a imagem (${sinal(pr)} dB): ela foi treinada em ruído branco e não reconhece o grão. ` +
+    (w < 0 ? `Com grão fino, o <b>Wiener piora</b> a imagem (${sinal(w)} dB), porque borra detalhe junto com o grão. Só a <b>rede ajustada</b> melhora (${sinal(a)} dB).`
+           : `O <b>Wiener</b> melhora ${fmt(w)} dB, e a <b>rede ajustada</b> vai além, com ${sinal(a)} dB: ${fmt(a-w)} dB a mais que o Wiener.`);
+}
+function setPos(pct){
+  st.pos = Math.max(0, Math.min(100, pct));
+  $('imgTop').style.clipPath = `inset(0 0 0 ${st.pos}%)`;
+  $('divisor').style.left = st.pos + '%';
+}
+const vw = $('viewer'); let arrastando = false;
+function origem(e){ const r = vw.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*100, (e.clientY-r.top)/r.height*100]; }
+vw.addEventListener('pointerdown', e => { arrastando = true; vw.setPointerCapture(e.pointerId); setPos(origem(e)[0]); });
+vw.addEventListener('pointermove', e => {
+  const [x, y] = origem(e);
+  if (arrastando) setPos(x);
+  if (st.zoom > 1) $('stage').style.transformOrigin = `${x}% ${y}%`;
+});
+vw.addEventListener('pointerup', () => arrastando = false);
+$('pg-comparador').addEventListener('click', e => {
+  const b = e.target.closest('[data-f],[data-p],[data-m],[data-z]'); if (!b) return;
+  if (b.dataset.f !== undefined) { st.faixa = +b.dataset.f; st.par = 0; }
+  if (b.dataset.p !== undefined) st.par = +b.dataset.p;
+  if (b.dataset.m) st.metodo = b.dataset.m;
+  if (b.dataset.z !== undefined) { st.zoom = +b.dataset.z; if (st.zoom === 1) $('stage').style.transformOrigin = '50% 50%'; }
+  renderComparador();
+});
+
+/* =============== RESULTADOS =============== */
+let visiveis = new Set(['granulada','wiener','dncnn_pre','dncnn_ajustada']);
+const tip = $('tip');
+function mostrarTip(e, html){
+  tip.innerHTML = html; tip.style.display = 'block';
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const esconderTip = () => tip.style.display = 'none';
+const linhaTip = (c, n, v) => `<div class="r"><span><i class="sw" style="background:${c}"></i>${n}</span><b style="margin:0">${v}</b></div>`;
+
+function eixos({W,H,m,xs,ys,yTicks,yFmt,xTicks,xFmt,xLabel,yLabel}){
+  const T = cor('--muted'), G = cor('--grid');
+  let s = yTicks.map(t => `<line x1="${m.l}" x2="${W-m.r}" y1="${ys(t)}" y2="${ys(t)}" stroke="${G}"/>
+    <text x="${m.l-8}" y="${ys(t)+4}" text-anchor="end" font-size="11" fill="${T}">${yFmt(t)}</text>`).join('');
+  s += xTicks.map(t => `<text x="${xs(t)}" y="${H-m.b+18}" text-anchor="middle" font-size="11" fill="${T}">${xFmt(t)}</text>`).join('');
+  if (xLabel) s += `<text x="${(m.l+W-m.r)/2}" y="${H-4}" text-anchor="middle" font-size="11" fill="${T}">${xLabel}</text>`;
+  if (yLabel) s += `<text transform="translate(12 ${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle" font-size="11" fill="${T}">${yLabel}</text>`;
+  return s;
+}
+function niceTicks(lo, hi, n=5){
+  const passo0 = (hi-lo)/n, mag = Math.pow(10, Math.floor(Math.log10(passo0)));
+  const passo = [1,2,2.5,5,10].map(k => k*mag).find(k => k >= passo0);
+  const a = Math.floor(lo/passo)*passo, t = [];
+  let v = a;
+  for (; v < hi - 1e-9; v += passo) t.push(+v.toFixed(6));
+  t.push(+v.toFixed(6)); // o último tick sempre cobre o máximo
+  return t;
+}
+
+function graficoLinhasFaixa(alvo, campo, yFmt, unidade){
+  const W = alvo === 'ch-psnr' ? 1100 : 540, H = alvo === 'ch-psnr' ? 340 : 300;
+  const m = {l:52, r:130, t:14, b:44};
+  // A granulada é desenhada por último para a linha tracejada aparecer sobre a pré-treinada.
+  const ks = Object.keys(MET).filter(k => visiveis.has(k) && k !== 'granulada').concat(visiveis.has('granulada') ? ['granulada'] : []);
+  const vals = ks.flatMap(k => [0,1,2,3,4].map(f => GRAF.faixa[f][k][campo]));
+  if (!vals.length) { $(alvo).innerHTML = '<p class="nota">Selecione ao menos um método na legenda.</p>'; return; }
+  const yt = niceTicks(Math.min(...vals), Math.max(...vals));
+  const lo = yt[0], hi = yt[yt.length-1];
+  const xs = f => m.l + f*(W-m.l-m.r)/4, ys = v => m.t + (hi-v)/(hi-lo)*(H-m.t-m.b);
+  let s = eixos({W,H,m,xs,ys,yTicks:yt,yFmt,xTicks:[0,1,2,3,4],xFmt:f=>FAIXA_ROT[f],xLabel:'Faixa de raio do grão',yLabel:unidade});
+  const fim = ks.map(k => ({k, y: ys(GRAF.faixa[4][k][campo])})).sort((a,b) => a.y-b.y);
+  for (let i = 1; i < fim.length; i++) if (fim[i].y - fim[i-1].y < 14) fim[i].y = fim[i-1].y + 14;
+  const S = cor('--surface'), TX = cor('--text');
+  ks.forEach(k => {
+    const c = cor(MET[k].c), pts = [0,1,2,3,4].map(f => [xs(f), ys(GRAF.faixa[f][k][campo])]);
+    const dash = k === 'granulada' ? 'stroke-dasharray="5 4"' : '';
+    s += `<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" ${dash}/>`;
+    s += pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${c}" stroke="${S}" stroke-width="2"/>`).join('');
+    const ly = fim.find(o => o.k === k).y;
+    s += `<text x="${W-m.r+10}" y="${ly+4}" font-size="11.5" fill="${TX}">${MET[k].n}</text>`;
+  });
+  s += `<line id="${alvo}-x" y1="${m.t}" y2="${H-m.b}" stroke="${cor('--faint')}" stroke-dasharray="3 3" visibility="hidden"/>`;
+  s += [0,1,2,3,4].map(f => `<rect data-f="${f}" x="${xs(f)-(W-m.l-m.r)/8}" y="${m.t}" width="${(W-m.l-m.r)/4}" height="${H-m.t-m.b}" fill="transparent"/>`).join('');
+  $(alvo).innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${unidade} por faixa">${s}</svg>`;
+  const linha = $(alvo + '-x');
+  $(alvo).querySelectorAll('rect[data-f]').forEach(r => {
+    r.addEventListener('pointermove', e => {
+      const f = +r.dataset.f;
+      linha.setAttribute('x1', xs(f)); linha.setAttribute('x2', xs(f)); linha.setAttribute('visibility', 'visible');
+      const ord = [...ks].sort((a,b) => GRAF.faixa[f][b][campo] - GRAF.faixa[f][a][campo]);
+      mostrarTip(e, `<b>Faixa ${FAIXA_ROT[f]} · n = ${GRAF.faixa[f].granulada.n}</b>` +
+        ord.map(k => linhaTip(cor(MET[k].c), MET[k].n, yFmt(GRAF.faixa[f][k][campo], true))).join(''));
+    });
+    r.addEventListener('pointerleave', () => { linha.setAttribute('visibility','hidden'); esconderTip(); });
+  });
+}
+
+function legendaMetodos(){
+  $('leg-psnr').innerHTML = Object.keys(MET).map(k =>
+    `<button class="${visiveis.has(k)?'':'off'}" data-k="${k}" aria-pressed="${visiveis.has(k)}"><i class="sw" style="background:var(${MET[k].c})"></i>${MET[k].n}</button>`).join('');
+  $('leg-psnr').querySelectorAll('button').forEach(b => b.onclick = () => {
+    visiveis.has(b.dataset.k) ? visiveis.delete(b.dataset.k) : visiveis.add(b.dataset.k);
+    legendaMetodos(); graficoLinhasFaixa('ch-psnr','psnr',fmtPsnr,'PSNR (dB)'); graficoLinhasFaixa('ch-ssim','ssim',fmtSsim,'SSIM');
+  });
+}
+const fmtPsnr = (v, tip) => tip ? fmt(v) + ' dB' : fmt(v, 0);
+const fmtSsim = (v, tip) => fmt(v, tip ? 3 : 2);
+
+function graficoH2(){
+  const W = 540, H = 300, m = {l:52, r:16, t:20, b:44};
+  const redes = [['dncnn_pre','DnCNN pré-treinada','--s-pre'],['dncnn_ajustada','DnCNN ajustada','--s-aj']];
+  $('leg-h2').innerHTML = redes.map(r => `<span><i class="sw" style="background:var(${r[2]})"></i>${r[1]}</span>`).join('');
+  const vals = GRAF.h2.map(d => d.delta), yt = niceTicks(Math.min(0,...vals), Math.max(0,...vals), 5);
+  const lo = yt[0], hi = yt[yt.length-1];
+  const bw = (W-m.l-m.r)/5, xs = f => m.l + bw*(f+.5), ys = v => m.t + (hi-v)/(hi-lo)*(H-m.t-m.b);
+  let s = eixos({W,H,m,xs,ys,yTicks:yt,yFmt:v=>sinal(v,0).replace('+0','0').replace('−0','0'),xTicks:[0,1,2,3,4],xFmt:f=>FAIXA_ROT[f],xLabel:'Faixa de raio do grão',yLabel:'Δ PSNR vs. Wiener (dB)'});
+  const barW = Math.min(30, bw*0.32), TX = cor('--text');
+  GRAF.h2.forEach(d => {
+    const i = redes.findIndex(r => r[0] === d.rede), c = cor(redes[i][2]);
+    const x = xs(d.faixa) + (i === 0 ? -barW-1 : 1), y0 = ys(0), y1 = ys(d.delta);
+    const top = Math.min(y0,y1), h = Math.max(1, Math.abs(y1-y0)), r = Math.min(4, h/2);
+    const path = d.delta >= 0
+      ? `M${x},${y0} V${top+r} Q${x},${top} ${x+r},${top} H${x+barW-r} Q${x+barW},${top} ${x+barW},${top+r} V${y0} Z`
+      : `M${x},${y0} V${top+h-r} Q${x},${top+h} ${x+r},${top+h} H${x+barW-r} Q${x+barW},${top+h} ${x+barW},${top+h-r} V${y0} Z`;
+    s += `<path d="${path}" fill="${c}"/>`;
+    s += `<text x="${x+barW/2}" y="${d.delta>=0 ? top-5 : top+h+13}" text-anchor="middle" font-size="10.5" fill="${TX}">${sinal(d.delta, Math.abs(d.delta) < 0.1 ? 2 : 1)}</text>`;
+    s += `<rect data-i="${GRAF.h2.indexOf(d)}" x="${x-2}" y="${m.t}" width="${barW+4}" height="${H-m.t-m.b}" fill="transparent"/>`;
+  });
+  s += `<line x1="${m.l}" x2="${W-m.r}" y1="${ys(0)}" y2="${ys(0)}" stroke="${cor('--muted')}"/>`;
+  $('ch-h2').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ganho da DnCNN sobre o Wiener">${s}</svg>`;
+  $('ch-h2').querySelectorAll('rect[data-i]').forEach(r => {
+    r.addEventListener('pointermove', e => {
+      const d = GRAF.h2[+r.dataset.i], red = redes.find(x => x[0] === d.rede);
+      mostrarTip(e, `<b>Faixa ${FAIXA_ROT[d.faixa]}</b>${linhaTip(cor(red[2]), red[1], sinal(d.delta) + ' dB')}<div class="r"><span>Wilcoxon p</span><span>${d.p.toExponential(1).replace('.', ',')}</span></div>`);
+    });
+    r.addEventListener('pointerleave', esconderTip);
+  });
+}
+
+const QS = ['--q1','--q2','--q3','--q4','--q5'];
+function graficoH1(){
+  const W = 540, H = 300, m = {l:52, r:16, t:14, b:44};
+  $('leg-h1').innerHTML = [0,1,2,3,4].map(f => `<span><i class="sw" style="background:var(${QS[f]})"></i>Faixa ${FAIXA_ROT[f]}</span>`).join('');
+  const lo = -4, hi = 0; // log10 da PSD normalizada
+  const xmax = 0.5, xs = v => m.l + v/xmax*(W-m.l-m.r), ys = v => m.t + (hi-v)/(hi-lo)*(H-m.t-m.b);
+  const yt = [0,-1,-2,-3,-4];
+  let s = eixos({W,H,m,xs,ys,yTicks:yt,yFmt:v=>v===0?'1':`10${['','⁻¹','⁻²','⁻³','⁻⁴'][-v]}`,xTicks:[0,.1,.2,.3,.4,.5],xFmt:v=>fmt(v,1),xLabel:'Frequência radial (ciclos/pixel)',yLabel:'Potência relativa'});
+  const S = cor('--surface');
+  s += `<line x1="${xs(0)}" x2="${xs(.5)}" y1="${ys(0)}" y2="${ys(0)}" stroke="${cor('--faint')}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  s += `<text x="${xs(.5)}" y="${ys(0)-6}" text-anchor="end" font-size="11" fill="${cor('--muted')}">ruído branco (plano)</text>`;
+  [0,1,2,3,4].forEach(f => {
+    const p = GRAF.perfis[f];
+    const pts = p.freq.map((x,i) => [xs(x), ys(Math.max(lo, Math.log10(Math.max(p.psd[i], 1e-6))))]);
+    s += `<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${S}" stroke-width="4"/>`;
+    s += `<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${cor(QS[f])}" stroke-width="2"/>`;
+  });
+  s += `<line id="h1x" y1="${m.t}" y2="${H-m.b}" stroke="${cor('--faint')}" stroke-dasharray="3 3" visibility="hidden"/>`;
+  s += `<rect id="h1hit" x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent"/>`;
+  $('ch-h1').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Perfil radial do espectro do grão">${s}</svg>`;
+  const svg = $('ch-h1').querySelector('svg'), hit = $('h1hit'), lx = $('h1x');
+  hit.addEventListener('pointermove', e => {
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const fq = Math.max(0, Math.min(xmax, (loc.x - m.l)/(W-m.l-m.r)*xmax));
+    const i = Math.round(fq * 64), x = GRAF.perfis[0].freq[i];
+    lx.setAttribute('x1', xs(x)); lx.setAttribute('x2', xs(x)); lx.setAttribute('visibility','visible');
+    mostrarTip(e, `<b>Frequência ${fmt(x,3)}</b>` + [0,1,2,3,4].map(f => linhaTip(cor(QS[f]), 'Faixa ' + FAIXA_ROT[f], GRAF.perfis[f].psd[i].toExponential(1).replace('.', ','))).join(''));
+  });
+  hit.addEventListener('pointerleave', () => { lx.setAttribute('visibility','hidden'); esconderTip(); });
+}
+
+function graficoPlanura(){
+  const W = 540, H = 300, m = {l:52, r:16, t:20, b:44};
+  $('leg-plan').innerHTML = `<span><i class="sw" style="background:var(--s-wien)"></i>Grão medido</span><span><i class="sw" style="background:var(--s-gran)"></i>Controle (ruído branco)</span>`;
+  const yt = [0, .25, .5, .75, 1];
+  const bw = (W-m.l-m.r)/5, xs = f => m.l + bw*(f+.5), ys = v => m.t + (1-v)*(H-m.t-m.b);
+  let s = eixos({W,H,m,xs,ys,yTicks:yt,yFmt:v=>fmt(v,2),xTicks:[0,1,2,3,4],xFmt:f=>FAIXA_ROT[f],xLabel:'Faixa de raio do grão',yLabel:'Planura espectral'});
+  const barW = Math.min(30, bw*0.32), TX = cor('--text'), y0 = ys(0);
+  const barra = (x, v, c) => { const top = ys(v), r = Math.min(4, (y0-top)/2);
+    return `<path d="M${x},${y0} V${top+r} Q${x},${top} ${x+r},${top} H${x+barW-r} Q${x+barW},${top} ${x+barW},${top+r} V${y0} Z" fill="${c}"/>`; };
+  GRAF.h1.forEach((d, i) => {
+    const xa = xs(d.faixa) - barW - 1, xb = xs(d.faixa) + 1;
+    s += barra(xa, d.planura, cor('--s-wien')) + barra(xb, d.planura_controle, cor('--s-gran'));
+    s += `<text x="${xa+barW/2}" y="${ys(d.planura)-5}" text-anchor="middle" font-size="10.5" fill="${TX}">${fmt(d.planura,2)}</text>`;
+    s += `<rect data-i="${i}" x="${xa-2}" y="${m.t}" width="${barW*2+6}" height="${H-m.t-m.b}" fill="transparent"/>`;
+  });
+  s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y0}" y2="${y0}" stroke="${cor('--muted')}"/>`;
+  $('ch-plan').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Planura espectral por faixa">${s}</svg>`;
+  $('ch-plan').querySelectorAll('rect[data-i]').forEach(r => {
+    r.addEventListener('pointermove', e => { const d = GRAF.h1[+r.dataset.i];
+      mostrarTip(e, `<b>Faixa ${FAIXA_ROT[d.faixa]} · ${d.n} imagens</b>` + linhaTip(cor('--s-wien'),'Grão medido',fmt(d.planura,3)) +
+        linhaTip(cor('--s-gran'),'Controle',fmt(d.planura_controle,3)) + `<div class="r"><span>Meia potência</span><span>${fmt(d.meia_potencia,3)}</span></div>`); });
+    r.addEventListener('pointerleave', esconderTip);
+  });
+}
+
+function graficoCurva(){
+  const W = 1100, H = 280, m = {l:52, r:24, t:18, b:44};
+  const c = GRAF.curva, vals = c.map(d => d.psnr), yt = niceTicks(Math.min(...vals), Math.max(...vals), 5);
+  const lo = yt[0], hi = yt[yt.length-1], xmax = c[c.length-1].passo;
+  const xs = v => m.l + v/xmax*(W-m.l-m.r), ys = v => m.t + (hi-v)/(hi-lo)*(H-m.t-m.b);
+  let s = eixos({W,H,m,xs,ys,yTicks:yt,yFmt:v=>fmt(v,0),xTicks:[0,250,500,750,1000,1250,1500,1750,2000],xFmt:v=>v.toLocaleString('pt-BR'),xLabel:'Passo de treino',yLabel:'PSNR no ajuste (dB)'});
+  const A = cor('--s-aj'), S = cor('--surface'), TX = cor('--text');
+  const best = c.reduce((a,b) => b.psnr > a.psnr ? b : a);
+  s += `<polyline points="${c.map(d=>xs(d.passo)+','+ys(d.psnr)).join(' ')}" fill="none" stroke="${A}" stroke-width="2" stroke-linejoin="round"/>`;
+  s += `<circle cx="${xs(best.passo)}" cy="${ys(best.psnr)}" r="6" fill="${A}" stroke="${S}" stroke-width="2"/>`;
+  s += `<text x="${xs(best.passo)}" y="${ys(best.psnr)-12}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${TX}">melhor: ${fmt(best.psnr)} dB (passo ${best.passo})</text>`;
+  s += `<text x="${xs(0)+8}" y="${ys(c[0].psnr)+4}" font-size="11.5" fill="${TX}">início (pré-treinada): ${fmt(c[0].psnr)} dB</text>`;
+  s += `<circle id="cvd" r="5" fill="${A}" stroke="${S}" stroke-width="2" visibility="hidden"/>`;
+  s += c.map((d,i) => { const x0 = i ? (xs(c[i-1].passo)+xs(d.passo))/2 : m.l, x1 = i < c.length-1 ? (xs(d.passo)+xs(c[i+1].passo))/2 : W-m.r;
+    return `<rect data-i="${i}" x="${x0}" y="${m.t}" width="${x1-x0}" height="${H-m.t-m.b}" fill="transparent"/>`; }).join('');
+  $('ch-curva').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Curva de ajuste fino da DnCNN">${s}</svg>`;
+  const dot = $('cvd');
+  $('ch-curva').querySelectorAll('rect[data-i]').forEach(r => {
+    r.addEventListener('pointermove', e => { const d = c[+r.dataset.i];
+      dot.setAttribute('cx', xs(d.passo)); dot.setAttribute('cy', ys(d.psnr)); dot.setAttribute('visibility','visible');
+      mostrarTip(e, `<b>Passo ${d.passo.toLocaleString('pt-BR')}</b>${linhaTip(A,'PSNR no ajuste',fmt(d.psnr)+' dB')}`); });
+    r.addEventListener('pointerleave', () => { dot.setAttribute('visibility','hidden'); esconderTip(); });
+  });
+}
+
+function renderTiles(){
+  const g = GRAF.global_, h = GRAF.h1;
+  const t = [
+    ['PSNR global · DnCNN ajustada', fmt(g.dncnn_ajustada.psnr), 'dB', `Wiener ${fmt(g.wiener.psnr)} dB · granulada ${fmt(g.granulada.psnr)} dB`],
+    ['SSIM global · DnCNN ajustada', fmt(g.dncnn_ajustada.ssim,3), '', `Wiener ${fmt(g.wiener.ssim,3)} · granulada ${fmt(g.granulada.ssim,3)}`],
+    ['Ganho sobre o Wiener', `${fmt(Math.min(...GRAF.h2.filter(d=>d.rede==='dncnn_ajustada').map(d=>d.delta)),1)}–${fmt(Math.max(...GRAF.h2.filter(d=>d.rede==='dncnn_ajustada').map(d=>d.delta)),1)}`, 'dB', 'DnCNN ajustada, nas 5 faixas'],
+    ['Planura do grão', `${fmt(h[0].planura,2)} → ${fmt(h[4].planura,2)}`, '', 'faixa 0 → faixa 4 · ruído branco ≈ 1'],
+  ];
+  $('tiles').innerHTML = t.map(([r,v,u,c]) => `<div class="card tile"><div class="rot">${r}</div><div class="val">${v} <small>${u}</small></div><div class="cmp">${c}</div></div>`).join('');
+}
+
+const TABELAS = {
+  psnr: () => tabelaFaixa('psnr', v => fmt(v)),
+  ssim: () => tabelaFaixa('ssim', v => fmt(v,3)),
+  h2: () => `<table class="dt"><tr><th>Faixa</th><th>DnCNN pré − Wiener</th><th>DnCNN ajustada − Wiener</th></tr>` +
+    [0,1,2,3,4].map(f => { const a = GRAF.h2.find(d=>d.faixa===f&&d.rede==='dncnn_pre'), b = GRAF.h2.find(d=>d.faixa===f&&d.rede==='dncnn_ajustada');
+      return `<tr><td>${FAIXA_ROT[f]}</td><td>${sinal(a.delta)} dB</td><td>${sinal(b.delta)} dB</td></tr>`; }).join('') + '</table>',
+  h1: () => `<table class="dt"><tr><th>Faixa</th><th>Meia potência (ciclos/px)</th><th>Planura</th></tr>` +
+    GRAF.h1.map(d => `<tr><td>${FAIXA_ROT[d.faixa]}</td><td>${fmt(d.meia_potencia,3)}</td><td>${fmt(d.planura,3)}</td></tr>`).join('') + '</table>',
+  plan: () => `<table class="dt"><tr><th>Faixa</th><th>Imagens</th><th>Planura (grão)</th><th>Planura (controle)</th></tr>` +
+    GRAF.h1.map(d => `<tr><td>${FAIXA_ROT[d.faixa]}</td><td>${d.n}</td><td>${fmt(d.planura,3)}</td><td>${fmt(d.planura_controle,4)}</td></tr>`).join('') + '</table>',
+  curva: () => `<table class="dt"><tr><th>Passo</th><th>PSNR no ajuste (dB)</th></tr>` +
+    GRAF.curva.map(d => `<tr><td>${d.passo}</td><td>${fmt(d.psnr,3)}</td></tr>`).join('') + '</table>',
+};
+function tabelaFaixa(campo, f){
+  const ks = Object.keys(MET);
+  return `<table class="dt"><tr><th>Método</th>${[0,1,2,3,4].map(x=>`<th>Faixa ${x}</th>`).join('')}</tr>` +
+    ks.map(k => `<tr><td>${MET[k].n}</td>${[0,1,2,3,4].map(x=>`<td>${f(GRAF.faixa[x][k][campo])}</td>`).join('')}</tr>`).join('') + '</table>';
+}
+document.querySelectorAll('[data-tabela]').forEach(b => b.onclick = () => {
+  const el = $('tb-' + b.dataset.tabela);
+  if (el.hidden) { el.innerHTML = TABELAS[b.dataset.tabela](); el.hidden = false; b.textContent = 'Ocultar tabela'; }
+  else { el.hidden = true; b.textContent = 'Ver tabela'; }
+});
+
+function renderResultados(){
+  renderTiles(); legendaMetodos();
+  graficoLinhasFaixa('ch-psnr','psnr',fmtPsnr,'PSNR (dB)');
+  graficoLinhasFaixa('ch-ssim','ssim',fmtSsim,'SSIM');
+  graficoH2(); graficoH1(); graficoPlanura(); graficoCurva();
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  if ($('pg-resultados').classList.contains('on')) renderResultados();
+});
+
+renderComparador();
+abrirAba(location.hash === '#resultados' ? 'resultados' : 'comparador');
+</script>
+</body>
+</html>
